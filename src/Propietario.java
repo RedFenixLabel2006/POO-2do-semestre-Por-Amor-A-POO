@@ -14,6 +14,15 @@ public class Propietario extends Persona {
         this.direccionComercial = direccionComercial;
     }
     public boolean addHuerto(Huerto huerto) {
+        if(huerto == null){
+            return false;
+        }
+        for(Huerto h : huertos){
+            if(h.equals(huerto)){
+                return false;
+            }
+        }
+        huertos.add(huerto);
         return true;
     }
     public Huerto[] getHuertos() {
