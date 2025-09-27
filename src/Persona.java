@@ -1,4 +1,4 @@
-public class Persona {
+abstract class Persona {
     private Rut rut;
     private String nombre;
     private String email;
