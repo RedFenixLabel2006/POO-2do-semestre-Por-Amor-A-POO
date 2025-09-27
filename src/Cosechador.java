@@ -25,17 +25,8 @@ public class Cosechador extends Persona {
         this.fechaNacimiento = fechaNacimiento;
     }
 
-    // Gestión de asignaciones
-    public void addAsignacion(CosechadorAsignado asignacion) {
-        asignaciones.add(asignacion);
-    }
-
-    public void removeAsignacion(CosechadorAsignado asignacion) {
-        asignaciones.remove(asignacion);
-    }
-
-    public ArrayList<CosechadorAsignado> getAsignaciones() {
-        return asignaciones;
+    public void addCuadrilla(CosechadorAsignado cosAs) {
+        this.asignaciones.add(cosAs);
     }
 
     /**
