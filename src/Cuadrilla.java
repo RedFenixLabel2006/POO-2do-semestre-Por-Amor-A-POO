@@ -15,7 +15,7 @@ public class Cuadrilla {
     public void setNombre(String nombre) {this.nombre = nombre;}
 
     public Supervisor getSupervisor(){
-
+ 
     }
 
 }
