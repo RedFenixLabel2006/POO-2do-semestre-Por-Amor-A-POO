@@ -1,16 +1,13 @@
-public class Persona {
-    //Atributos Comunes
-    protected Rut rut;
-    protected String nombre;
-    protected String email;
-    protected String direccion;
-
-    //Constructor
-    public Persona(Rut rut, String nombre, String email, String direccion) {
+abstract class Persona {
+    private Rut rut;
+    private String nombre;
+    private String email;
+    private String Direccion;
+    public Persona(Rut rut, String nombre, String email, String Direccion) {
         this.rut = rut;
         this.nombre = nombre;
         this.email = email;
-        this.direccion = direccion;
+        this.Direccion = Direccion;
     }
 
     // get and set
@@ -21,12 +18,15 @@ public class Persona {
     public String getNombre() {
         return nombre;
     }
-    public String getEmail() {return email;}
-    public String getDireccion() {
-        return direccion;
+    public String getEmail() {
+
+        return email;
     }
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
+    public String getDireccion() {
+        return Direccion;
+    }
+    public void setDireccion(String Direccion) {
+        this.Direccion = Direccion;
     }
     public void setEmail(String email) {
         this.email = email;
