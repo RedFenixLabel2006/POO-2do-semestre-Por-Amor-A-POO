@@ -45,7 +45,7 @@ public class CosechadorAsignado {
         this.meta = meta;
     }
 
-
+//
     public Cuadrilla getCuadrilla() {
         return cuadrilla;
     }
