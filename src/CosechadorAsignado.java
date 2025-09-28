@@ -45,19 +45,14 @@ public class CosechadorAsignado {
         this.meta = meta;
     }
 
+
     public Cuadrilla getCuadrilla() {
         return cuadrilla;
-    }
-
-    public void setCuadrilla(Cuadrilla cuadrilla) {
-        this.cuadrilla = cuadrilla;
     }
 
     public Cosechador getCosechador() {
         return cosechador;
     }
 
-    public void setCosechador(Cosechador cosechador) {
-        this.cosechador = cosechador;
-    }
+
 }
