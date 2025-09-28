@@ -1,4 +1,6 @@
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Date;
 
 public class PlanCosecha {
 
@@ -10,6 +12,8 @@ public class PlanCosecha {
     private double metaKilos;
     private double precioBaseKilo;
     private EstadoPlan estado;
+
+    private ArrayList<Cuadrilla> cuadrillas;
 
     public PlanCosecha(int id, String nom, LocalDate ini, LocalDate finEst, double meta, double precio, Cuartel cuartel ) {
         this.id = id;
@@ -47,18 +51,34 @@ public class PlanCosecha {
     public EstadoPlan getEstado() {return estado;}
     public void setEstado(EstadoPlan estado) {this.estado = estado;}
 
-    public Cuartel getCuartel() {
-        //pendiente
-    }
+    //Pendiente
+    //public Cuartel getCuartel() {}
+
     public boolean addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor ){
         //pendiente
+        for (Cuadrilla cuadrilla: cuadrillas){
+            if (cuadrilla.getId() == idCuad){
+                return false;
+                //Ya exist esta cuadrilla con lo cual es falso
+            }
+        }
+        Cuadrilla nuevaCuadrilla = new Cuadrilla(idCuad, nomCuadrilla, supervisor, this);
+        return cuadrillas.add(nuevaCuadrilla);
+
     }
 
     public boolean addCosechadorToCuadrilla(int idCuad, LocalDate flni, LocalDate fFin, double meta, Cosechador cos){
-        //pendiente
+
+        for (Cuadrilla cuadrilla: cuadrillas){
+            if (cuadrilla.getId() == idCuad){
+                return cuadrilla.addCosechador(flni, fFin, meta, cos);
+            }
+        }
+        return false;
     }
 
     public Cuadrilla[] getCuadrillas(){
-        //pendiente
+        return cuadrillas.toArray(new Cuadrilla[cuadrillas.size()]);
+
     }
 }
