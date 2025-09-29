@@ -1,32 +1,43 @@
 import java.util.ArrayList;
+import java.util.List;
+
 public class Propietario extends Persona {
     private String direccionComercial;
-    public ArrayList<Huerto> huertos;
-    public Propietario(Rut rut, String nombre, String email, String Direccion, String direccionComercial) {
-        super(rut, nombre, email, Direccion);
+    private String rutBDComercial;
+    private List<Huerto> huertos;
+    public Propietario(Rut rut, String nombre, String email, String direccion,
+                       String direccionComercial, String rutBDComercial) {
+        super(rut, nombre, email, direccion);
         this.direccionComercial = direccionComercial;
+        this.rutBDComercial = rutBDComercial;
         this.huertos = new ArrayList<>();
     }
+
     public String getDireccionComercial() {
         return direccionComercial;
     }
+
     public void setDireccionComercial(String direccionComercial) {
         this.direccionComercial = direccionComercial;
     }
-    public boolean addHuerto(Huerto huerto) {
-        if(huerto == null){
-            return false;
-        }
-        for(Huerto h : huertos){
-            if(h.equals(huerto)){
-                return false;
-            }
-        }
-        huertos.add(huerto);
-        return true;
-    }
-    public Huerto[] getHuertos() {
-        return huertos.toArray(new Huerto[huertos.size()]);
+
+    public String getRutBDComercial() {
+        return rutBDComercial;
     }
 
+    public void setRutBDComercial(String rutBDComercial) {
+        this.rutBDComercial = rutBDComercial;
+    }
+
+    // Asociar huerto
+    public boolean setHuerto(Huerto h) {
+        if (h != null && !huertos.contains(h)) {
+            huertos.add(h);
+            return true;
+        }
+        return false;
+    }
+    public List<Huerto> getHuertos() {
+        return huertos;
+    }
 }
