@@ -30,7 +30,7 @@ public class Propietario extends Persona {
     }
 
     // Asociar huerto
-    public boolean setHuerto(Huerto h) {
+    public boolean addHuerto(Huerto h) {
         if (h != null && !huertos.contains(h)) {
             huertos.add(h);
             return true;

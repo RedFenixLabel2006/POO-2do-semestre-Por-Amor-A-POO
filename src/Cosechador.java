@@ -9,8 +9,7 @@ public class Cosechador extends Persona {
     private ArrayList<CosechadorAsignado> asignaciones;
 
     // Constructor
-    public Cosechador(int id, Rut rut, String nombre, String email,
-                      String direccion, Date fechaNacimiento) {
+    public Cosechador(int id, Rut rut, String nombre, String email, String direccion, Date fechaNacimiento) {
         super(rut, nombre, email, direccion);
         this.fechaNacimiento = fechaNacimiento;
         this.asignaciones = new ArrayList<>();
