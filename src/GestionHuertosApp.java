@@ -36,17 +36,17 @@ public class GestionHuertosApp {
 
         switch (opcion){
             case 1:
-                if(createPropietario()){
+                if(ControlProduccion.PorcreatePropietario()){
                     System.out.println("Propietario creado exitosamente");
                 }
                 break;
             case 2:
-                if(createSupervisor()){
+                if(ControlProduccion.createSupervisor()){
                     System.out.println("Supervisor creado exitosamente");
                 }
                 break;
             case 3:
-                if(creaCosechador()){
+                if(ControlProduccion.creaCosechador()){
                     System.out.println("Cosechador creado exitosamente");
                 }
         }
@@ -62,7 +62,7 @@ public class GestionHuertosApp {
         System.out.println("Rendimiento: ");
         float rendimiento = sc.nextFloat();
 
-        if(createCultivo()){
+        if(ControlProduccion.createCultivo()){
             System.out.println("Cultivo creado exitosamente");
         }
     }
@@ -103,7 +103,7 @@ public class GestionHuertosApp {
                 String nombreCuadrilla = sc.next();
                 System.out.println("Rut supervisor: ");
                 Rut rut = new Rut(sc.next());
-                if(addCuadrillaPlan()){
+                if(ControlProduccion.addCuadrillaPlan()){
                     System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
                 }
             }
@@ -129,7 +129,7 @@ public class GestionHuertosApp {
             Double metaKilos = sc.nextDouble();
             System.out.println("Rut cosechador: ");
             Rut rut = new Rut(sc.next());
-            if(adCosechadorToCuadrilla()) {
+            if(ControlProduccion.adCosechadorToCuadrilla()) {
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
             }
         }
@@ -140,7 +140,7 @@ public class GestionHuertosApp {
         System.out.println("---------------------------------------------------------------");
         System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
                 "Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
-        String[] propietarios = listPropietarios();
+        String[] propietarios = ControlProduccion.listPropietarios();
         for (String p : propietarios) {
             String[] datos = p.split(";");
             if (datos[4] == null) {
@@ -158,7 +158,7 @@ public class GestionHuertosApp {
         System.out.println("---------------------------------------------------------------");
         System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
                 "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
-        String[] supervisores = listPersonas();
+        String[] supervisores = ControlProduccion.listPersonas();
         for (String s : supervisores) {
             String[] datos = s.split(";");
             if (datos[4] == null) {
@@ -177,7 +177,7 @@ public class GestionHuertosApp {
         System.out.println("---------------------------------------------------------------");
         System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
                 "Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
-        String[] cosechadores = listCosechadores();
+        String[] cosechadores = ControlProduccion.listCosechadores();
         for (String c : cosechadores) {
             String[] datos = c.split(";");
             if (datos[4] == null) {
