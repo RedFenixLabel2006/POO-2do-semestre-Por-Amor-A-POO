@@ -1,13 +1,9 @@
-import jdk.dynalink.beans.StaticClass;
-
-import java.security.spec.RSAOtherPrimeInfo;
-import java.util.Collections;
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.time.LocalDate;
 
 
-public class GestionHuertosAppa {
+public class GestionHuertosApp {
 
     private ArrayList<ControlProduccion> controles = new ArrayList<>() ;
     private Scanner sc = new Scanner(System.in);
