@@ -1,13 +1,12 @@
 import java.util.ArrayList;
-import java.util.List;
 
 public class ControlProduccion {
-    private List<Propietario> propietarios;
-    private List<Supervisor> supervisores;
-    private List<Cosechador> cosechadores;
-    private List<Cultivo> cultivos;
-    private List<Huerto> huertos;
-    private List<PlanCosecha> planes;
+    private ArrayList<Propietario> propietarios;
+    private ArrayList<Supervisor> supervisores;
+    private ArrayList<Cosechador> cosechadores;
+    private ArrayList<Cultivo> cultivos;
+    private ArrayList<Huerto> huertos;
+    private ArrayList<PlanCosecha> planes;
 
     // Constructor
     public ControlProduccion() {
@@ -27,7 +26,7 @@ public class ControlProduccion {
         String[] arr = new String[cultivos.size()];
         for (int i = 0; i < cultivos.size(); i++) {
             Cultivo c = cultivos.get(i);
-            arr[i] = c.getId() + ", " + c.getNombre() + ", " + c.getVariedad() + ", " + c.getRendimiento();
+            arr[i] = c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento();
         }
         return arr;
     }
@@ -38,7 +37,7 @@ public class ControlProduccion {
         String[] arr = new String[huertos.size()];
         for (int i = 0; i < huertos.size(); i++) {
             Huerto h = huertos.get(i);
-            arr[i] = h.getnombre() + ", " + h.getsuperficie() + ", " + h.getUbicacion();
+            arr[i] = h.getNombre() + ";" + h.getSuperficie() + ";" + h.getUbicacion();
         }
         return arr;
     }
@@ -49,7 +48,7 @@ public class ControlProduccion {
         String[] arr = new String[propietarios.size()];
         for (int i = 0; i < propietarios.size(); i++) {
             Propietario p = propietarios.get(i);
-            arr[i] = p.getRut() + ", " + p.getNombre() + ", " + p.getEmail() + ", " + p.getDireccion();
+            arr[i] = p.getRut() + ";" + p.getNombre() + ";" + p.getEmail() + ";" + p.getDireccion();
         }
         return arr;
     }
@@ -60,7 +59,7 @@ public class ControlProduccion {
         String[] arr = new String[supervisores.size()];
         for (int i = 0; i < supervisores.size(); i++) {
             Supervisor s = supervisores.get(i);
-            arr[i] = s.getRut() + ", " + s.getNombre() + ", " + s.getEmail() + ", " + s.getDireccion();
+            arr[i] = s.getRut() + ";" + s.getNombre() + ";" + s.getEmail() + ";" + s.getDireccion();
         }
         return arr;
     }
@@ -71,7 +70,7 @@ public class ControlProduccion {
         String[] arr = new String[cosechadores.size()];
         for (int i = 0; i < cosechadores.size(); i++) {
             Cosechador c = cosechadores.get(i);
-            arr[i] = c.getRut() + ", " + c.getNombre() + ", " + c.getEmail() + ", " + c.getDireccion();
+            arr[i] = c.getRut() + ";" + c.getNombre() + ";" + c.getEmail() + ";" + c.getDireccion();
         }
         return arr;
     }
@@ -82,7 +81,7 @@ public class ControlProduccion {
         String[] arr = new String[planes.size()];
         for (int i = 0; i < planes.size(); i++) {
             PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ", " + p.getNombre() + ", " + p.getInicio() + ", " + p.getFinEstimado();
+            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado();
         }
         return arr;
     }
