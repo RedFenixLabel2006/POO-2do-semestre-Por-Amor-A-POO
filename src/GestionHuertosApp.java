@@ -4,6 +4,7 @@ import java.util.ArrayList;
 public class GestionHuertosApp {
     private Scanner sc = new Scanner(System.in);
     //private ArrayList<ControlProduccion> control = new ArrayList<>();
+    ControlProduccion ControlProduccion = new ControlProduccion();
 
     public static void main(String[] args) {
         GestionHuertosApp gApp = new GestionHuertosApp();
