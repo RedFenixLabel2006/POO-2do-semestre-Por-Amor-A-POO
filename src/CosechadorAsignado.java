@@ -1,14 +1,16 @@
-import java.util.Date;
+
+import java.time.LocalDate;
+
 
 public class CosechadorAsignado {
-    private Date desde;
-    private Date hasta;
+    private LocalDate desde;
+    private LocalDate hasta;
     private double meta;
 
     private Cuadrilla cuadrilla;
     private Cosechador cosechador;
 
-    public CosechadorAsignado(Date desde, Date hasta, double meta,
+    public CosechadorAsignado(LocalDate desde, LocalDate hasta, double meta,
                               Cuadrilla cuadrilla, Cosechador cosechador) {
         this.desde = desde;
         this.hasta = hasta;
@@ -21,19 +23,19 @@ public class CosechadorAsignado {
     }
 
     // Gets y sets
-    public Date getDesde() {
+    public LocalDate getDesde() {
         return desde;
     }
 
-    public void setDesde(Date desde) {
+    public void setDesde(LocalDate desde) {
         this.desde = desde;
     }
 
-    public Date getHasta() {
+    public LocalDate getHasta() {
         return hasta;
     }
 
-    public void setHasta(Date hasta) {
+    public void setHasta(LocalDate hasta) {
         this.hasta = hasta;
     }
 

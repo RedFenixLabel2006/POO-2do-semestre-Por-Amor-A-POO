@@ -9,7 +9,7 @@ public class Cuadrilla {
     private Supervisor supervisor;
     private PlanCosecha planCosecha;
 
-    private ArrayList<Cuadrilla> cuadrillas;
+    private ArrayList<CosechadorAsignado> cosechadorAsignados;
 
     public Cuadrilla(int id, String nom,Supervisor sup, PlanCosecha plan) {
         this.id = id;
@@ -32,14 +32,27 @@ public class Cuadrilla {
 
     public boolean addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ){
 
+        for (CosechadorAsignado cosechador: cosechadorAsignados){
+            if (cosechador.getCosechador().getNombre().equals(cos.getNombre())){
+                return false;
+            }
 
+        }
 
-        new CosechadorAsignado(flni, fFin, meta, cos)
+        CosechadorAsignado cosAsignado = new CosechadorAsignado(flni, fFin, meta, this, cos);
+        return cosechadorAsignados.add(cosAsignado);
     }
 
     public Cosechador[] getCosechadores(){
-        //pendiente
-        return new Cosechador[];
+        return cosechadorAsignados.toArray(new Cosechador[cosechadorAsignados.size()]);
+    }
+
+    public static int getMaximoCosechadores(){
+        return maximoCosechadores;
+    }
+
+    public void setMaximoCosechadores(int maximoCosechadores) {
+        this.maximoCosechadores = maximoCosechadores;
     }
 
 }

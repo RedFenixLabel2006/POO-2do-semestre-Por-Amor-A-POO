@@ -1,6 +1,6 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
+
 
 public class PlanCosecha {
 
@@ -35,8 +35,9 @@ public class PlanCosecha {
     public LocalDate getInicio() {return inicio;}
     public LocalDate getFinEstimado() {return finEstimado;}
     public LocalDate getFinReal() {return finReal;}
-    public LocalDate setFinReal(LocalDate finReal) {
+    public void setFinReal(LocalDate finReal) {
         this.finReal = finReal;
+
     }
     public double getMetaKilos() {return metaKilos;}
     public void setMetaKilos(double metaKilos) {
@@ -55,7 +56,6 @@ public class PlanCosecha {
     //public Cuartel getCuartel() {}
 
     public boolean addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor ){
-        //pendiente
         for (Cuadrilla cuadrilla: cuadrillas){
             if (cuadrilla.getId() == idCuad){
                 return false;
