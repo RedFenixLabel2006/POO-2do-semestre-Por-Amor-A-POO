@@ -1,10 +1,10 @@
 import java.util.ArrayList;
-import java.util.List;
+
 
 public class Propietario extends Persona {
     private String direccionComercial;
     private String rutBDComercial;
-    private List<Huerto> huertos;
+    private ArrayList<Huerto> huertos;
     public Propietario(Rut rut, String nombre, String email, String direccion,
                        String direccionComercial, String rutBDComercial) {
         super(rut, nombre, email, direccion);
@@ -30,14 +30,14 @@ public class Propietario extends Persona {
     }
 
     // Asociar huerto
-    public boolean setHuerto(Huerto h) {
+    public boolean addHuerto(Huerto h) {
         if (h != null && !huertos.contains(h)) {
             huertos.add(h);
             return true;
         }
         return false;
     }
-    public List<Huerto> getHuertos() {
-        return huertos;
+    public Huerto[] getHuertos() {
+        return huertos.toArray(new Huerto[huertos.size()]);
     }
 }

@@ -47,4 +47,12 @@ public class Cuadrilla {
         return cosechadorAsignados.toArray(new Cosechador[cosechadorAsignados.size()]);
     }
 
+    public static int getMaximoCosechadores(){
+        return maximoCosechadores;
+    }
+
+    public void setMaximoCosechadores(int maximoCosechadores) {
+        this.maximoCosechadores = maximoCosechadores;
+    }
+
 }

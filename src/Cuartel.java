@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.List;
 
 public class Cuartel {
     private int id;
@@ -7,7 +6,7 @@ public class Cuartel {
     private EstadoFenologico estadoFenologico;
     private Cultivo cultivo;
     private Huerto huerto;
-    private List<PlanCosecha> planesCosecha;
+    private ArrayList<PlanCosecha> planesCosecha;
 
     public Cuartel(int id, float superficie, Cultivo cultivo, Huerto huerto) {
         this.id = id;
@@ -35,28 +34,28 @@ public class Cuartel {
         return huerto;
     }
 
-    public EstadoFenologico getEstadoFenologico() {
+    public EstadoFenologico getEstado() {
         return estadoFenologico;
     }
 
+    public float getRendimientoEsperado(){
+        return cultivo.getRendimiento();
+    }
+
+
+
     // Setters
-    public void setEstadoFenologico(EstadoFenologico estadoFenologico) {
+    public void setEstado(EstadoFenologico estadoFenologico) {
         this.estadoFenologico = estadoFenologico;
     }
 
-    // Manejo de Planes de Cosecha
-    public List<PlanCosecha> getPlanesCosecha() {
-        return planesCosecha;
-    }
-
-    public void agregarPlanCosecha(PlanCosecha plan) {
+    public void addPlanCosecha(PlanCosecha plan) {
         if (plan != null) {
             planesCosecha.add(plan);
         }
     }
 
-    // Retorna el nombre del cultivo
-    public String getNombreCultivo() {
-        return cultivo != null ? cultivo.getNombre() : "Sin cultivo";
+    public PlanCosecha[] getPlanesCosecha(){
+      return planesCosecha.toArray(new PlanCosecha[planesCosecha.size()]);
     }
 }
