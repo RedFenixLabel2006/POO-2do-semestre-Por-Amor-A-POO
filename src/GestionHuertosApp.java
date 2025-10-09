@@ -8,13 +8,7 @@ public class GestionHuertosApp {
     private ArrayList<ControlProduccion> controles = new ArrayList<>() ;
     private Scanner sc = new Scanner(System.in);
 
-    public static void main(String[] args) {
 
-    }
-
-    private void menu(){
-
-    }
     private void creaPersona(){
         System.out.println("Creando una persona . . .");
         System.out.println("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
