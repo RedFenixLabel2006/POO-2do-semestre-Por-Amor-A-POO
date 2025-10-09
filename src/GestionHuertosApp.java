@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 public class GestionHuertosApp {
 
-    private ArrayList<ControlProduccion> controles = new ArrayList<>() ;
+
     private Scanner sc = new Scanner(System.in);
 
 
