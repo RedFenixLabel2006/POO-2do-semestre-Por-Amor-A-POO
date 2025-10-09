@@ -21,26 +21,30 @@ public class GestionHuertosApp {
         String email = sc.next();
         System.out.println("Direccion: ");
         String direccion = sc.next();
-        System.out.println("Fecha nacimiento (dd/MM/yyyy): )");
-        sc.useDelimiter("/");
-        int dia = sc.nextInt();
-        int mes = sc.nextInt();
-        int anio = sc.nextInt();
-        LocalDate fechaNacimiento = LocalDate.of(anio, mes, dia);
 
         switch (opcion){
             case 1:
-                if(ControlProduccion.PorcreatePropietario()){
+                System.out.println("Direccion Comercial : ");
+                 String direcCome = sc.next();
+                if(ControlProduccion.PorcreatePropietario(rut, nombre, email, direccion, direcCome)){
                     System.out.println("Propietario creado exitosamente");
                 }
                 break;
             case 2:
-                if(ControlProduccion.createSupervisor()){
+                System.out.println("Profesion: ");
+                String prof = sc.next();
+                if(ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof)){
                     System.out.println("Supervisor creado exitosamente");
                 }
                 break;
             case 3:
-                if(ControlProduccion.creaCosechador()){
+                System.out.println("Fecha nacimiento (dd/MM/yyyy): )");
+                sc.useDelimiter("/");
+                int dia = sc.nextInt();
+                int mes = sc.nextInt();
+                int anio = sc.nextInt();
+                LocalDate nacimiento = LocalDate.of(anio, mes, dia);
+                if(ControlProduccion.creaCosechador(rut, nombre, email, direccion, nacimiento)){
                     System.out.println("Cosechador creado exitosamente");
                 }
         }
@@ -56,13 +60,11 @@ public class GestionHuertosApp {
         System.out.println("Rendimiento: ");
         float rendimiento = sc.nextFloat();
 
-        if(ControlProduccion.createCultivo()){
+        if(ControlProduccion.createCultivo(identificacion, especie,variedad, rendimiento)){
             System.out.println("Cultivo creado exitosamente");
         }
     }
-    private void createHuerto(){
 
-    }
     private void creaPlanDeCosecha(){
         System.out.println("Creando un plan de cosecha . . .");
         System.out.println("Id del plan: ");
@@ -85,8 +87,12 @@ public class GestionHuertosApp {
         double metaKilos = sc.nextDouble();
         System.out.println("Precio base por kilo: ");
         double precioBasePorKilo = sc.nextDouble();
+        System.out.println("Nombre huerto");
+        String nombreHuerto = sc.next();
+        System.out.println("Id cuartel");
+        int cuartel = sc.nextInt();
 
-        if(ControlProduccion.createPlanCosecha()){
+        if(ControlProduccion.createPlanCosecha(idPlan,nombrePlan, fechaInicio, fechaTermino, metaKilos, precioBasePorKilo, nombreHuerto,cuartel)){
             System.out.println("Plan de cosecha creado exitosamente");
             System.out.println("Nro. de cuadrillas: ");
             int cuadrillas  = sc.nextInt();
@@ -97,7 +103,7 @@ public class GestionHuertosApp {
                 String nombreCuadrilla = sc.next();
                 System.out.println("Rut supervisor: ");
                 Rut rut = new Rut(sc.next());
-                if(ControlProduccion.addCuadrillaPlan()){
+                if(ControlProduccion.addCuadrillaPlan(idPlan, idCuadrilla, nombreCuadrilla, rut)){
                     System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
                 }
             }
@@ -123,7 +129,7 @@ public class GestionHuertosApp {
             Double metaKilos = sc.nextDouble();
             System.out.println("Rut cosechador: ");
             Rut rut = new Rut(sc.next());
-            if(ControlProduccion.adCosechadorToCuadrilla()) {
+            if(ControlProduccion.adCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion,fechaTerminoAsignacion,metaKilos,rut)) {
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
             }
         }
