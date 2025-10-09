@@ -1,5 +1,6 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class ControlProduccion {
 
@@ -7,73 +8,116 @@ public class ControlProduccion {
     private ArrayList<Huerto> huertos;
     private ArrayList<PlanCosecha> planes;
     private ArrayList<Persona> personas;
+    private ArrayList <Cuartel> cuarteles;
 
     public boolean createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial){
-        for(Persona persona : personas){
-            if(persona.getRut().equals(rut)){
-                if(persona.getClass().equals(Propietario.class)){
-                    return false;
-                }
-            }
+
+        if (buscarPersonas(rut, Propietario.class) == null){
+            Propietario propietario = new Propietario(rut, nombre, email, dirParticular, dirComercial);
+            personas.add(propietario);
+            return true;
+        } else{
+            return false;
         }
-        Propietario propietario = new Propietario(rut, nombre, email, dirParticular, dirComercial);
-        personas.add(propietario);
-        return true;
     }
 
     public boolean createSupervisor(Rut rut, String nombre, String email, String direccion, String profesion){
-        for(Persona persona : personas){
-            if(persona.getRut().equals(rut)){
-                if(persona.getClass().equals(Supervisor.class)){
-                    return false;
-                }
-            }
+        if (buscarPersonas(rut, Supervisor.class) == null){
+            Supervisor supervisor = new Supervisor(rut, nombre, email, direccion, profesion);
+            personas.add(supervisor);
+            return true;
+        } else {
+            return false;
         }
-        Supervisor supervisor = new Supervisor(rut, nombre, email, direccion, profesion);
-        personas.add(supervisor);
-        return true;
     }
 
     public boolean createCosechador(Rut rut, String nombre, String email, String direccion, LocalDate fechaNacimiento){
-        for(Persona persona : personas){
-            if(persona.getRut().equals(rut)){
-                if(persona.getClass().equals(Cosechador.class)){
-                    return false;
-                }
-            }
+        if (buscarPersonas(rut, Cosechador.class) == null){
+            Cosechador cosechador = new Cosechador(rut, nombre, email, direccion, fechaNacimiento);
+            personas.add(cosechador);
+            return true;
+        } else{
+            return false;
         }
-        Cosechador cosechador = new Cosechador(rut, nombre, email, direccion, fechaNacimiento);
-        personas.add(cosechador);
-        return true;
+
     }
 
     public boolean createCultivo(int id, String especie, String variedad, float rendimiento){
+        if (buscarCultivo(id) != null){
+            cultivos.add(buscarCultivo(id));
+            return true;
+        }
         return false;
     }
 
     public boolean createHuerto(String nombre, Float superficie, String ubicacion, Rut rutPropietario){
 
-        for(Huerto huerto : huertos){
-            if(huerto.getNombre().equals(nombre)){
-                return false;
-            }
-        }
-        for(Persona persona : personas){
-            if(persona.getRut().equals(rutPropietario)){
-                Propietario prsona = (Propietario) persona;
-                Huerto h = new Huerto(nombre, superficie, ubicacion, prsona);
-                huertos.add(h);
-                return true;
-            }
-        }
+        if(buscarHuerto(nombre)!=null){return false;}
+
+       if (buscarPersonas(rutPropietario,Propietario.class) != null) {
+            //esta linea esta mal o bien el intel anda perdido
+            Huerto h = new Huerto(nombre, superficie, ubicacion, (Propietario) buscarPersonas(rutPropietario, Propietario.class));
+            huertos.add(h);
+
+              return true;
+       }
+
+
         return false;
     }
 
+    private Persona buscarPersonas(Rut rut, Object rol){
+        for(Persona p : personas){
+            if (p.getRut().equals(rut)){
+                if(rol.equals(p.getClass())){
+                    return p;
+                }
+            }
+        }
+        return null;
+    }
+
+    private Cultivo buscarCultivo(int id){
+        for (Cultivo c : cultivos){
+            if (id == (c.getId())){return c;}
+        }
+        return  null;
+    }
+
+    private Huerto buscarHuerto(String nom){
+        for (Huerto h : huertos){
+            if (nom.equals(h.getNombre())){
+                return h;
+            }
+        }
+        return  null;
+    }
+
+    private PlanCosecha buscarPlanCosecha(int id){
+        for (PlanCosecha pc : planes){
+            if (id == (pc.getId())){return pc;}
+        }
+        return null;
+    }
+
+
     public boolean addCuartelToHuerto(String nombreHuerto, int idCuartel, float superficie, int idCultivo ){
+        if (buscarHuerto(nombreHuerto) != null){
+            buscarHuerto(nombreHuerto).addCuartel(idCuartel,superficie, buscarCultivo(idCultivo));
+            return true;
+        }
         return false;
     }
 
     public boolean createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
+        if (buscarPlanCosecha(idPlan) == null){
+            if (inicio.isAfter(finEstim)){
+                if (buscarHuerto(nomHuerto) != null && buscarHuerto(nomHuerto).getCuartel(idCuartel) != null) {
+                    planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase, (buscarHuerto(nomHuerto).getCuartel(idCuartel)));
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
