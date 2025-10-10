@@ -232,7 +232,7 @@ public class ControlProduccion {
         return arr;
     }
 
-    public String[] listPlanes() {
+    public String[] listPlanesCosecha() {
         if (planes.isEmpty()) return new String[0];
         String[] arr = new String[planes.size()];
         for (int i = 0; i < planes.size(); i++) {
