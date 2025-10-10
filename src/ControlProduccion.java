@@ -1,6 +1,6 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Objects;
+
 
 public class ControlProduccion {
 
@@ -56,7 +56,7 @@ public class ControlProduccion {
 
        if (buscarPersonas(rutPropietario,Propietario.class) != null) {
             //esta linea esta mal o bien el intel anda perdido
-            Huerto h = new Huerto(nombre, superficie, ubicacion, (Propietario) buscarPersonas(rutPropietario, Propietario.class));
+            Huerto h = new Huerto(nombre, superficie, ubicacion, buscarPersonas(rutPropietario, Propietario.class));
             huertos.add(h);
 
               return true;
@@ -66,11 +66,11 @@ public class ControlProduccion {
         return false;
     }
 
-    private Persona buscarPersonas(Rut rut, Object rol){
+    private <t extends Persona> t buscarPersonas(Rut rut, Class<t> clase){
         for(Persona p : personas){
             if (p.getRut().equals(rut)){
-                if(rol.equals(p.getClass())){
-                    return p;
+                if(clase.equals(p.getClass())){
+                    return clase.cast(p);
                 }
             }
         }
@@ -101,6 +101,7 @@ public class ControlProduccion {
     }
 
 
+
     public boolean addCuartelToHuerto(String nombreHuerto, int idCuartel, float superficie, int idCultivo ){
         if (buscarHuerto(nombreHuerto) != null){
             buscarHuerto(nombreHuerto).addCuartel(idCuartel,superficie, buscarCultivo(idCultivo));
@@ -113,7 +114,8 @@ public class ControlProduccion {
         if (buscarPlanCosecha(idPlan) == null){
             if (inicio.isAfter(finEstim)){
                 if (buscarHuerto(nomHuerto) != null && buscarHuerto(nomHuerto).getCuartel(idCuartel) != null) {
-                    planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase, (buscarHuerto(nomHuerto).getCuartel(idCuartel)));
+                    Cuartel cuartel = buscarHuerto(nomHuerto).getCuartel(idCuartel);
+                    planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,cuartel));
                     return true;
                 }
             }
@@ -122,10 +124,52 @@ public class ControlProduccion {
     }
 
     public boolean addCuadrillaToPlan(int idPlan, int idCuad, String nomCuad, Rut rutSup){
-        return false;
+
+
+
+        if (buscarPlanCosecha(idPlan) == null){
+            return false;
+        } else{
+            PlanCosecha cosecha = buscarPlanCosecha(idPlan);
+            Supervisor supervisor = buscarPersonas(rutSup,Supervisor.class);
+            Cuadrilla[] cuadrillas = cosecha.getCuadrillas();
+
+            if (supervisor == null || supervisor.getCuadrilla() != null){
+                return false;
+            }
+            for (Cuadrilla c : cuadrillas){
+                if (c.getId() == (idCuad)){
+                    return false;
+                }
+            }
+            cosecha.addCuadrilla(idCuad,nomCuad, supervisor);
+            return true;
+        }
     }
 
     public boolean addCosechadorToCuadrilla(int idPlan, int idCuadrilla, LocalDate fInicio, LocalDate fFin, double meta, Rut rutCosechador){
+        Cuadrilla cuad;
+        if (buscarPlanCosecha(idPlan) == null){
+            return false;
+        } else {
+            PlanCosecha plan = buscarPlanCosecha(idPlan);
+            Cuadrilla[] cuadrillas = plan.getCuadrillas();
+            Cosechador cose = buscarPersonas(rutCosechador,Cosechador.class);
+
+            if (plan.getInicio().isAfter(fInicio) || plan.getFinEstimado().isBefore(fFin) || cose == null){
+                return false;
+            }
+
+            for (Cuadrilla c : cuadrillas){
+                if (c.getId() == (idCuadrilla)){
+                    cuad = c;
+
+                    plan.addCosechadorToCuadrilla(cuad.getId(),fInicio,fFin,meta,cose);
+                }
+            }
+
+        }
+
         return false;
     }
 
