@@ -9,7 +9,7 @@ public class Cuadrilla {
     private Supervisor supervisor;
     private PlanCosecha planCosecha;
 
-    private ArrayList<CosechadorAsignado> cosechadorAsignados;
+    private ArrayList<CosechadorAsignado> cosechadorAsignados = new ArrayList<>();
 
     public Cuadrilla(int id, String nom,Supervisor sup, PlanCosecha plan) {
         this.id = id;
