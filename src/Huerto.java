@@ -28,10 +28,10 @@ public class Huerto {
     public void setUbicacion(String ubicacion) {
         this.ubicacion = ubicacion;
     }
-    public Persona getPersona() {
+    public Propietario getPropietario() {
         return propietario;
     }
-    public void setPersona(Persona persona) {
+    public void setPropietario(Persona persona) {
         this.propietario = propietario;
     }
     public boolean addCuartel(int id, float superficie, Cultivo cultivo ){
@@ -52,7 +52,7 @@ public class Huerto {
         }
         return null;
     }
-    public Cuartel[] getCuarteles(int id){
+    public Cuartel[] getCuarteles(){
         return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
     }
 

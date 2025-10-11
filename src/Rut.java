@@ -3,7 +3,7 @@ public class Rut {
     public Rut(String rut) {
         this.rut = rut;
     }
-    public String ToString() {
+    public String toString() {
         return rut;
     }
 }

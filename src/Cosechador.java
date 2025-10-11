@@ -29,7 +29,15 @@ public class Cosechador extends Persona {
     }
 
     public Cuadrilla[] getCuadrillas() {
-        return asignaciones.toArray(new Cuadrilla[asignaciones.size()]);
+        Cuadrilla[] cuadrillas = new Cuadrilla[asignaciones.size()];
+
+        for (int i = 0; i < asignaciones.size(); i++) {
+            CosechadorAsignado asign = asignaciones.get(i);
+            if (asign != null && asign.getCuadrilla() != null) {
+                cuadrillas[i] = asign.getCuadrilla();
+            }
+        }
+        return cuadrillas;
     }
 }
 

@@ -1,14 +1,15 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 
 public class ControlProduccion {
 
-    private ArrayList<Cultivo> cultivos;
-    private ArrayList<Huerto> huertos;
-    private ArrayList<PlanCosecha> planes;
-    private ArrayList<Persona> personas;
-    private ArrayList <Cuartel> cuarteles;
+    private ArrayList<Cultivo> cultivos = new ArrayList<>();
+    private ArrayList<Huerto> huertos = new ArrayList<>();
+    private ArrayList<PlanCosecha> planes = new ArrayList<>();
+    private ArrayList<Persona> personas = new ArrayList<>();
+    private ArrayList <Cuartel> cuarteles = new ArrayList<>();
 
     public boolean createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial){
 
@@ -43,8 +44,8 @@ public class ControlProduccion {
     }
 
     public boolean createCultivo(int id, String especie, String variedad, float rendimiento){
-        if (buscarCultivo(id) != null){
-            cultivos.add(buscarCultivo(id));
+        if (buscarCultivo(id) == null){
+            cultivos.add(new Cultivo(id, especie, variedad, rendimiento));
             return true;
         }
         return false;
@@ -112,7 +113,7 @@ public class ControlProduccion {
 
     public boolean createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
         if (buscarPlanCosecha(idPlan) == null){
-            if (inicio.isAfter(finEstim)){
+            if (!inicio.isAfter(finEstim)){
                 if (buscarHuerto(nomHuerto) != null && buscarHuerto(nomHuerto).getCuartel(idCuartel) != null) {
                     Cuartel cuartel = buscarHuerto(nomHuerto).getCuartel(idCuartel);
                     planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,cuartel));
@@ -178,7 +179,7 @@ public class ControlProduccion {
         String[] arr = new String[cultivos.size()];
         for (int i = 0; i < cultivos.size(); i++) {
             Cultivo c = cultivos.get(i);
-            arr[i] = c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento();
+            arr[i] = c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento() + ";"+c.getCuarteles().length;
         }
         return arr;
     }
@@ -189,47 +190,56 @@ public class ControlProduccion {
         String[] arr = new String[huertos.size()];
         for (int i = 0; i < huertos.size(); i++) {
             Huerto h = huertos.get(i);
-            arr[i] = h.getNombre() + ";" + h.getSuperficie() + ";" + h.getUbicacion();
+            arr[i] = h.getNombre() + ";" + h.getSuperficie() + ";" + h.getUbicacion() +";"+ h.getPropietario().getRut() + ";"+h.getPropietario().getNombre() +";"+ h.getCuarteles().length;
         }
         return arr;
     }
 
 
     public String[] listPropietarios() {
-        if (personas.isEmpty()) return new String[0];
-        String[] arr = new String[personas.size()];
-        for (int i = 0; i < personas.size(); i++) {
-            if (personas.get(i).getClass().equals(Propietario.class)) {
-                Propietario p = (Propietario) personas.get(i);
-                arr[i] = p.getRut() + ";" + p.getNombre() + ";" + p.getEmail() + ";" + p.getDireccion();
+        if (personas.isEmpty()) {return new String[0];}
+
+        List<String> lista = new ArrayList<>();
+        for ( Persona persona : personas) {
+            if (persona instanceof Propietario){
+                Propietario p = (Propietario) persona;
+                lista.add(p.getRut() + ";" + p.getNombre() + ";" + p.getDireccion() + ";" + p.getEmail() + ";"+ p.getDirComercial()+ ";" + p.getHuertos().length);
             }
         }
-        return arr;
+
+        return lista.toArray(new String[lista.size()]);
     }
 
 
     public String[] listSupervisores() {
-        if (personas.isEmpty()) return new String[0];
-        String[] arr = new String[personas.size()];
-        for (int i = 0; i < personas.size(); i++) {
-            if (personas.get(i).getClass().equals(Supervisor.class)) {
-                Supervisor s = (Supervisor) personas.get(i);
-                arr[i] = s.getRut() + ";" + s.getNombre() + ";" + s.getEmail() + ";" + s.getDireccion();
+        if (personas.isEmpty()) {return new String[0];}
+        List<String> lista = new ArrayList<>();
+        for ( Persona persona : personas) {
+            if (persona instanceof Supervisor){
+                Supervisor s = (Supervisor) persona;
+                if (s.getCuadrilla() != null) {
+                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + s.getCuadrilla().getNombre());
+                } else {
+                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + "N/A");
+                }
             }
         }
-        return arr;
+
+        return lista.toArray(new String[lista.size()]);
     }
 
     public String[] listCosechadores() {
-        if (personas.isEmpty()) return new String[0];
-        String[] arr = new String[personas.size()];
-        for (int i = 0; i < personas.size(); i++) {
-            if (personas.get(i).getClass().equals(Cosechador.class)) {
-                Cosechador c = (Cosechador) personas.get(i);
-                arr[i] = c.getRut() + ";" + c.getNombre() + ";" + c.getEmail() + ";" + c.getDireccion();
+        if (personas.isEmpty()) {return new String[0];}
+
+        List<String> lista = new ArrayList<>();
+        for ( Persona persona : personas) {
+            if (persona instanceof Cosechador){
+                Cosechador c = (Cosechador) persona;
+                lista.add(c.getRut() + ";" + c.getNombre() + ";"  + c.getDireccion() + ";" + c.getEmail() + ";" + c.getFechaNacimiento() + ";"+ c.getCuadrillas().length);
             }
         }
-        return arr;
+
+        return lista.toArray(new String[lista.size()]);
     }
 
     public String[] listPlanesCosecha() {
@@ -237,8 +247,44 @@ public class ControlProduccion {
         String[] arr = new String[planes.size()];
         for (int i = 0; i < planes.size(); i++) {
             PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado();
+            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length;
         }
         return arr;
     }
+
+
+    public void generateTestData() {
+
+        Rut rutProp = new Rut("22.193.400-8");
+        Rut rutSup = new Rut("11.111.111-1");
+        Rut rutCose = new Rut("22.232.233-2");
+
+        createPropietario(rutProp, "Lucas", "lucas@hola.com", "Los Santos", "Av. Principal 100");
+        createSupervisor(rutSup, "Supervisor", "edgar@hola.com", "Calle Norte 500", "Ingeniero Agrónomo");
+        createCosechador(rutCose, "Cosechador", "rodo@gmail.com", "Avenida X", LocalDate.of(1995, 3, 10));
+
+
+        createCultivo(10, "Trigo", "Invierno", 2.5f);
+
+
+        createHuerto("Huerto Otoño", 1000f, "Los Santos", rutProp);
+
+
+        addCuartelToHuerto("Huerto Otoño", 101, 500f, 10);
+
+
+        createPlanCosecha(1212, "Cosecha Trigo 2000",
+                LocalDate.of(2000, 10, 26),
+                LocalDate.of(2000, 10, 30),
+                100.0, 500.0f, "Huerto Otoño", 101);
+
+        addCuadrillaToPlan(1212, 1, "Cuadrilla Norte", rutSup);
+        addCosechadorToCuadrilla(1212, 1,
+                LocalDate.of(2000, 10, 26),
+                LocalDate.of(2000, 10, 30),
+                50.0, rutCose);
+
+        System.out.println("Datos de prueba generados");
+    }
+    
 }

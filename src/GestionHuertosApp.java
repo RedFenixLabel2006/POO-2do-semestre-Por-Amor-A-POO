@@ -4,12 +4,16 @@ import java.util.Scanner;
 
 public class GestionHuertosApp {
     private Scanner sc = new Scanner(System.in);
-    //private ArrayList<ControlProduccion> control = new ArrayList<>();
     ControlProduccion ControlProduccion = new ControlProduccion();
 
     public static void main(String[] args) {
         GestionHuertosApp gApp = new GestionHuertosApp();
-        gApp.menu();
+        int i = 2;
+        while ( i > 0){
+            gApp.menu();
+
+        }
+
     }
 
 
@@ -29,12 +33,11 @@ public class GestionHuertosApp {
         System.out.println("   Opción:");
         int opcion = sc.nextInt();
 
-        while (opcion > 10 || opcion < 1) {
+        while (opcion > 11 || opcion < 1) {
             System.out.println("Error: opcion fuera de rango: ");
             opcion = sc.nextInt();
 
         }
-        //en proceso...
         switch (opcion) {
             case 1:
                 creaPersona();
@@ -67,7 +70,9 @@ public class GestionHuertosApp {
                 System.out.println("Cerrando programa ...");
                 System.exit(0);
                 break;
-
+            case 11:
+                ControlProduccion.generateTestData();
+                break;
         }
     }
 
@@ -190,7 +195,7 @@ public class GestionHuertosApp {
                 break;
             case 3:
                 System.out.println("Fecha nacimiento (dd/MM/yyyy): )");
-                sc.useDelimiter("/");
+                sc.useDelimiter("[/\\n]");
                 int dia = sc.nextInt();
                 int mes = sc.nextInt();
                 int anio = sc.nextInt();
@@ -265,8 +270,7 @@ public class GestionHuertosApp {
     }
 
     public void asignaCosechadoresAPlan() {
-        System.out.println("Creando un plan de cosecha . . .");
-        System.out.println("Id del plan: ");
+        System.out.println("Indique Id del plan a asignar: ");
         int idPlan = sc.nextInt();
         System.out.println("Id cuadrilla:  ");
         int idCuadrilla = sc.nextInt();
@@ -295,16 +299,16 @@ public class GestionHuertosApp {
         System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
                 "Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
         String[] propietarios = ControlProduccion.listPropietarios();
-        for (String p : propietarios) {
-            String[] datos = p.split(";");
-            if (datos[4] == null) {
-                datos[4] = "S/A";
+        for (String pr : propietarios) {
+            String[] datosP = pr.split(";");
+            if (datosP[4] == null) {
+                datosP[4] = "S/A";
             }
-            if (datos[5] == null) {
-                datos[5] = "0";
+            if (datosP[5] == null) {
+                datosP[5] = "0";
             }
             System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
-                    datos[0], datos[1], datos[2], datos[3], datos[4], datos[5]);
+                    datosP[0], datosP[1], datosP[2], datosP[3], datosP[4], datosP[5]);
         }
         System.out.println();
 
@@ -314,15 +318,15 @@ public class GestionHuertosApp {
                 "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
         String[] supervisores = ControlProduccion.listSupervisores();
         for (String s : supervisores) {
-            String[] datos = s.split(";");
-            if (datos[4] == null) {
-                datos[4] = "S/A";
+            String[] datosS = s.split(";");
+            if (datosS[4] == null) {
+                datosS[4] = "S/A";
             }
-            if (datos[5] == null) {
-                datos[5] = "S/A";
+            if (datosS[5] == null) {
+                datosS[5] = "S/A";
             }
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    datos[0], datos[1], datos[2], datos[3], datos[4], datos[5]);
+                    datosS[0], datosS[1], datosS[2], datosS[3], datosS[4], datosS[5]);
         }
 
         System.out.println();
