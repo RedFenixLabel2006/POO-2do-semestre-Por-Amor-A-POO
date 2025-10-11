@@ -9,7 +9,10 @@ public class ControlProduccion {
     private ArrayList<Huerto> huertos = new ArrayList<>();
     private ArrayList<PlanCosecha> planes = new ArrayList<>();
     private ArrayList<Persona> personas = new ArrayList<>();
-    private ArrayList <Cuartel> cuarteles = new ArrayList<>();
+
+    {
+        generateTestData();
+    }
 
     public boolean createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial){
 
@@ -253,7 +256,7 @@ public class ControlProduccion {
     }
 
 
-    public void generateTestData() {
+    private void generateTestData() {
 
         Rut rutProp = new Rut("22.193.400-8");
         Rut rutSup = new Rut("11.111.111-1");
