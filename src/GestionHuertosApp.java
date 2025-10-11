@@ -33,7 +33,7 @@ public class GestionHuertosApp {
         System.out.println("   Opción:");
         int opcion = sc.nextInt();
 
-        while (opcion > 11 || opcion < 1) {
+        while (opcion > 10 || opcion < 1) {
             System.out.println("Error: opcion fuera de rango: ");
             opcion = sc.nextInt();
 
@@ -69,9 +69,6 @@ public class GestionHuertosApp {
             case 10:
                 System.out.println("Cerrando programa ...");
                 System.exit(0);
-                break;
-            case 11:
-                ControlProduccion.generateTestData();
                 break;
         }
     }
