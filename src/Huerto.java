@@ -35,14 +35,13 @@ public class Huerto {
         this.propietario = propietario;
     }
     public boolean addCuartel(int id, float superficie, Cultivo cultivo ){
-        for(Cuartel c : cuarteles){
-            if(c.getId() == id){
-                return  false;
-            }
+        if(getCuartelById(id) != null){
+            return false;
+        }else{
+            Huerto h = new Huerto(nombre, superficie, ubicacion, propietario);
+            cuarteles.add(new Cuartel(id, superficie, cultivo, h));
+            return true;
         }
-        Huerto h = new Huerto(nombre, superficie, ubicacion, propietario);
-        cuarteles.add(new Cuartel(id, superficie, cultivo, h));
-        return true;
     }
     public Cuartel getCuartel(int id){
         for(Cuartel c : cuarteles){
@@ -56,4 +55,12 @@ public class Huerto {
         return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
     }
 
+    private Cuartel getCuartelById(int id) {
+        for(Cuartel c : cuarteles){
+            if(c.getId() == id){
+                return c;
+            }
+        }
+        return null;
+    }
 }

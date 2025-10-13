@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 
@@ -6,8 +7,10 @@ public class GestionHuertosApp {
     private Scanner sc = new Scanner(System.in);
     ControlProduccion ControlProduccion = new ControlProduccion();
 
+
     public static void main(String[] args) {
         GestionHuertosApp gApp = new GestionHuertosApp();
+        gApp.sc.useDelimiter("[\n]");
         int i = 2;
         while ( i > 0){
             gApp.menu();
@@ -101,9 +104,13 @@ public class GestionHuertosApp {
                 int idCultivo = sc.nextInt();
                 if (ControlProduccion.addCuartelToHuerto(nombre, idCuartel, superficieCuartel, idCultivo)) {
                     System.out.print("Cuartel agregado exitosamente al huerto\n");
+                } else{
+                    System.out.println("No se pudo agregar el cuartel");
                 }
             }
 
+        } else {
+            System.out.println("El huerto no se pudo crear");
         }
 
 
@@ -181,6 +188,8 @@ public class GestionHuertosApp {
                 String direcCome = sc.next();
                 if (ControlProduccion.createPropietario(rut, nombre, email, direccion, direcCome)) {
                     System.out.println("Propietario creado exitosamente");
+                } else {
+                    System.out.println("No se pudo crear la persona propietario");
                 }
                 break;
             case 2:
@@ -188,17 +197,18 @@ public class GestionHuertosApp {
                 String prof = sc.next();
                 if (ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof)) {
                     System.out.println("Supervisor creado exitosamente");
+                } else {
+                    System.out.println("No se pudo crear Supervisor");
                 }
                 break;
             case 3:
                 System.out.println("Fecha nacimiento (dd/MM/yyyy): )");
-                sc.useDelimiter("[/\\n]");
-                int dia = sc.nextInt();
-                int mes = sc.nextInt();
-                int anio = sc.nextInt();
-                LocalDate nacimiento = LocalDate.of(anio, mes, dia);
+                DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                LocalDate nacimiento = LocalDate.parse(sc.next(), formato);
                 if (ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento)) {
                     System.out.println("Cosechador creado exitosamente");
+                } else {
+                    System.out.println("No se pudo crear Cosechador");
                 }
         }
     }
@@ -216,6 +226,8 @@ public class GestionHuertosApp {
 
         if (ControlProduccion.createCultivo(identificacion, especie, variedad, rendimiento)) {
             System.out.println("Cultivo creado exitosamente");
+        } else {
+            System.out.println("No se pudo crear el cultivo");
         }
     }
 
@@ -227,16 +239,10 @@ public class GestionHuertosApp {
         String nombrePlan = sc.nextLine();
         sc.next();
         System.out.println("Fecha de inicio (dd/MM/yyyy): ");
-        sc.useDelimiter("/");
-        int dia = sc.nextInt();
-        int mes = sc.nextInt();
-        int anio = sc.nextInt();
-        LocalDate fechaInicio = LocalDate.of(anio, mes, dia);
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
         System.out.println("Fecha de termino (dd/MM/yyyy): ");
-        dia = sc.nextInt();
-        mes = sc.nextInt();
-        anio = sc.nextInt();
-        LocalDate fechaTermino = LocalDate.of(anio, mes, dia);
+        LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
         System.out.println("Meta (Kilos): ");
         double metaKilos = sc.nextDouble();
         System.out.println("Precio base por kilo: ");
@@ -259,9 +265,13 @@ public class GestionHuertosApp {
                 Rut rut = new Rut(sc.next());
                 if (ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut)) {
                     System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
+                } else {
+                    System.out.println(("No se pudo agregra la cuadrilla"));
                 }
             }
 
+        } else {
+            System.out.println("No se pudo crear el plan cosecha");
         }
 
     }
@@ -274,17 +284,20 @@ public class GestionHuertosApp {
         System.out.println("Nro. cosechador a asignar: ");
         int nroCosecha = sc.nextInt();
         for (int i = 0; i < nroCosecha; i++) {
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             System.out.println("Fecha de inicio asignacion (dd/mm/yyyy): ");
-            sc.useDelimiter("/");
-            LocalDate fechaInicioAsignacion = LocalDate.parse(sc.next());
+            LocalDate fechaInicioAsignacion = LocalDate.parse(sc.next(),formato);
             System.out.println("Fecha de termino asignacion (dd/mm/yyyy): ");
-            LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next());
+            LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next(),formato);
             System.out.println("Meta (Kilos): ");
             Double metaKilos = sc.nextDouble();
             System.out.println("Rut cosechador: ");
             Rut rut = new Rut(sc.next());
+
             if (ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut)) {
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
+            } else {
+                System.out.println("No se pudo asignar cosechador");
             }
         }
     }
