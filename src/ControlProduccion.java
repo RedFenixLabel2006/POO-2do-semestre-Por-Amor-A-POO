@@ -168,6 +168,7 @@ public class ControlProduccion {
                     cuad = c;
 
                     plan.addCosechadorToCuadrilla(cuad.getId(),fInicio,fFin,meta,cose);
+                    return true;
                 }
             }
 
