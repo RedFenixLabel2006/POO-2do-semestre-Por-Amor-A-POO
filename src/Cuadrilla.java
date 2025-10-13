@@ -32,15 +32,11 @@ public class Cuadrilla {
 
     public boolean addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ){
 
-        for (CosechadorAsignado cosechador: cosechadorAsignados){
-            if (cosechador.getCosechador().getNombre().equals(cos.getNombre())){
-                return false;
-            }
-
+        if (findCosechadorByRut(cos) == null) {
+            cosechadorAsignados.add(new CosechadorAsignado(flni, fFin, meta, this, cos));
+            return true;
         }
-
-        CosechadorAsignado cosAsignado = new CosechadorAsignado(flni, fFin, meta, this, cos);
-        return cosechadorAsignados.add(cosAsignado);
+        return false;
     }
 
     public Cosechador[] getCosechadores(){
@@ -55,4 +51,12 @@ public class Cuadrilla {
         this.maximoCosechadores = maximoCosechadores;
     }
 
+    private Cosechador findCosechadorByRut(Cosechador cosechador){
+        for (CosechadorAsignado cosechadorAsignado: cosechadorAsignados){
+            if (cosechadorAsignado.getCosechador().getRut().equals(cosechador.getRut())){
+                return cosechador;
+            }
+        }
+        return null;
+    }
 }

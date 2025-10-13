@@ -59,13 +59,8 @@ public class PlanCosecha {
 
 
     public boolean addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor ){
-        if (cuadrillas != null){
-            for (Cuadrilla cuadrilla: cuadrillas){
-                if (cuadrilla.getId() == idCuad){
-                    return false;
-                    //Ya exist esta cuadrilla con lo cual es falso
-                }
-            }
+        if (findCuadrillaById(idCuad) !=null){
+            return false;
         }
         Cuadrilla nuevaCuadrilla = new Cuadrilla(idCuad, nomCuadrilla, supervisor, this);
         supervisor.setCuadrilla(nuevaCuadrilla);
@@ -91,5 +86,14 @@ public class PlanCosecha {
             return new Cuadrilla[0];
         }
 
+    }
+
+    public Cuadrilla findCuadrillaById(int idCuad){
+        for (Cuadrilla cuadrilla: cuadrillas){
+            if (cuadrilla.getId() == idCuad){
+                return cuadrilla;
+            }
+        }
+        return null;
     }
 }

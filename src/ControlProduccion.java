@@ -19,6 +19,7 @@ public class ControlProduccion {
         if (buscarPersonas(rut, Propietario.class) == null){
             Propietario propietario = new Propietario(rut, nombre, email, dirParticular, dirComercial);
             personas.add(propietario);
+            System.out.println(propietario.getRut());
             return true;
         } else{
             return false;
@@ -72,10 +73,8 @@ public class ControlProduccion {
 
     private <t extends Persona> t buscarPersonas(Rut rut, Class<t> clase){
         for(Persona p : personas){
-            if (p.getRut().equals(rut)){
-                if(clase.equals(p.getClass())){
-                    return clase.cast(p);
-                }
+            if (p.getRut().equals(rut) && clase.equals(p.getClass())){
+                return clase.cast(p);
             }
         }
         return null;
@@ -160,7 +159,7 @@ public class ControlProduccion {
             Cuadrilla[] cuadrillas = plan.getCuadrillas();
             Cosechador cose = buscarPersonas(rutCosechador,Cosechador.class);
 
-            if (plan.getInicio().isAfter(fInicio) || plan.getFinEstimado().isBefore(fFin) || cose == null){
+            if (plan.getInicio().isBefore(fInicio) || plan.getFinEstimado().isBefore(fFin) || cose == null){
                 return false;
             }
 
