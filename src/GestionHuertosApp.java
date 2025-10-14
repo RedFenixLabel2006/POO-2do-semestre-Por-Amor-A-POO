@@ -221,7 +221,7 @@ public class GestionHuertosApp {
 
     }
 
-    public void asignaCosechadoresAPlan() {
+    private void asignaCosechadoresAPlan() {
         System.out.println("Indique Id del plan a asignar: ");
         int idPlan = sc.nextInt();
         System.out.println("Id cuadrilla:  ");
@@ -280,7 +280,7 @@ public class GestionHuertosApp {
         }
     }
 
-    public void listaPersonas() {
+    private void listaPersonas() {
 
         System.out.println("LISTADO DE PROPIETARIOS");
         System.out.println("---------------------------------------------------------------");
