@@ -19,7 +19,6 @@ public class ControlProduccion {
         if (buscarPersonas(rut, Propietario.class) == null){
             Propietario propietario = new Propietario(rut, nombre, email, dirParticular, dirComercial);
             personas.add(propietario);
-            System.out.println(propietario.getRut());
             return true;
         } else{
             return false;
@@ -115,7 +114,7 @@ public class ControlProduccion {
 
     public boolean createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
         if (buscarPlanCosecha(idPlan) == null){
-            if (!inicio.isAfter(finEstim)){
+            if (inicio.isBefore(finEstim)){
                 if (buscarHuerto(nomHuerto) != null && buscarHuerto(nomHuerto).getCuartel(idCuartel) != null) {
                     Cuartel cuartel = buscarHuerto(nomHuerto).getCuartel(idCuartel);
                     planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,cuartel));
@@ -128,53 +127,60 @@ public class ControlProduccion {
 
     public boolean addCuadrillaToPlan(int idPlan, int idCuad, String nomCuad, Rut rutSup){
 
-
-
         if (buscarPlanCosecha(idPlan) == null){
             return false;
         } else{
             PlanCosecha cosecha = buscarPlanCosecha(idPlan);
             Supervisor supervisor = buscarPersonas(rutSup,Supervisor.class);
-            Cuadrilla[] cuadrillas = cosecha.getCuadrillas();
 
             if (supervisor == null || supervisor.getCuadrilla() != null){
                 return false;
             }
-            for (Cuadrilla c : cuadrillas){
-                if (c.getId() == (idCuad)){
-                    return false;
-                }
+            if (buscarCuadrilla(idCuad,idPlan) != null){
+                return false;
+            }else {
+                cosecha.addCuadrilla(idCuad,nomCuad, supervisor);
+                return true;
+
             }
-            cosecha.addCuadrilla(idCuad,nomCuad, supervisor);
-            return true;
         }
     }
 
     public boolean addCosechadorToCuadrilla(int idPlan, int idCuadrilla, LocalDate fInicio, LocalDate fFin, double meta, Rut rutCosechador){
-        Cuadrilla cuad;
         if (buscarPlanCosecha(idPlan) == null){
             return false;
         } else {
             PlanCosecha plan = buscarPlanCosecha(idPlan);
-            Cuadrilla[] cuadrillas = plan.getCuadrillas();
             Cosechador cose = buscarPersonas(rutCosechador,Cosechador.class);
 
-            if (plan.getInicio().isBefore(fInicio) || plan.getFinEstimado().isBefore(fFin) || cose == null){
+            if (plan.getInicio().isAfter(fInicio) || plan.getFinEstimado().isAfter(fFin) || cose == null){
                 return false;
             }
 
-            for (Cuadrilla c : cuadrillas){
-                if (c.getId() == (idCuadrilla)){
-                    cuad = c;
 
-                    plan.addCosechadorToCuadrilla(cuad.getId(),fInicio,fFin,meta,cose);
-                    return true;
+            Cuadrilla cuad = buscarCuadrilla(idCuadrilla,idPlan);
+            if (cuad !=  null){
+                plan.addCosechadorToCuadrilla(cuad.getId(),fInicio,fFin,meta,cose);
+                return true;
+            }
+        }
+
+
+        return false;
+    }
+
+    private Cuadrilla buscarCuadrilla(int id, int planid){
+        PlanCosecha plan = buscarPlanCosecha(planid);
+        if (plan != null){
+            Cuadrilla[] cuadrillas = plan.getCuadrillas();
+            for (Cuadrilla cuad : cuadrillas){
+                if (cuad.getId() == id){
+                    return cuad;
                 }
             }
 
         }
-
-        return false;
+        return null;
     }
 
     public String[] listCultivos() {

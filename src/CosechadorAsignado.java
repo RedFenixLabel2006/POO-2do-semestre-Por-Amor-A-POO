@@ -18,7 +18,6 @@ public class CosechadorAsignado {
         this.cuadrilla = cuadrilla;
         this.cosechador = cosechador;
 
-        // Relación bidireccional
         this.cosechador.addCuadrilla(this);
     }
 
