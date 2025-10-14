@@ -2,6 +2,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
+//Creado por Edgar Y Felipe
 
 public class GestionHuertosApp {
     private Scanner sc = new Scanner(System.in);
@@ -10,69 +11,69 @@ public class GestionHuertosApp {
     public static void main(String[] args) {
         GestionHuertosApp gApp = new GestionHuertosApp();
         gApp.sc.useDelimiter("[\n]");
-        int i = 2;
-        while ( i > 0){
-            System.out.println(" ");
-            gApp.menu();
-
-        }
+        gApp.menu();
 
     }
 
     private void menu() {
-        System.out.println(" *** Sistema de Gestion de Huertos ***");
-        System.out.println("MENÚ DE OPCIONES");
-        System.out.println("1. Crear Persona");
-        System.out.println("2. Crear Cultivo");
-        System.out.println("3. Crear Huerto");
-        System.out.println("4. Crear Plan de Cosecha");
-        System.out.println("5. Asignar Cosechadores a Plan");
-        System.out.println("6. Listar Cultivos");
-        System.out.println("7. Listar Huertos");
-        System.out.println("8. Listar Personas");
-        System.out.println("9. Listar Planes de Cosecha");
-        System.out.println("10. Salir");
-        System.out.println("   Opción: ");
-        int opcion = sc.nextInt();
+        int opcion;
+        do {
 
-        while (opcion > 10 || opcion < 1) {
-            System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+            System.out.println("");
+            System.out.println(" *** Sistema de Gestion de Huertos ***");
+            System.out.println("MENÚ DE OPCIONES");
+            System.out.println("1. Crear Persona");
+            System.out.println("2. Crear Cultivo");
+            System.out.println("3. Crear Huerto");
+            System.out.println("4. Crear Plan de Cosecha");
+            System.out.println("5. Asignar Cosechadores a Plan");
+            System.out.println("6. Listar Cultivos");
+            System.out.println("7. Listar Huertos");
+            System.out.println("8. Listar Personas");
+            System.out.println("9. Listar Planes de Cosecha");
+            System.out.println("10. Salir");
+            System.out.println("   Opción: ");
             opcion = sc.nextInt();
 
-        }
-        switch (opcion) {
-            case 1:
-                creaPersona();
-                break;
-            case 2:
-                creaCultivo();
-                break;
-            case 3:
-                creaHuertos();
-                break;
-            case 4:
-                creaPlanDeCosecha();
-                break;
-            case 5:
-                asignaCosechadoresAPlan();
-                break;
-            case 6:
-                listaCultivos();
-                break;
-            case 7:
-                listaHuertos();
-                break;
-            case 8:
-                listaPersonas();
-                break;
-            case 9:
-                listaPlanesCosecha();
-                break;
-            case 10:
-                System.out.println("Cerrando programa ...");
-                System.exit(0);
-                break;
-        }
+            while (opcion > 10 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+
+            }
+            switch (opcion) {
+                case 1:
+                    creaPersona();
+                    break;
+                case 2:
+                    creaCultivo();
+                    break;
+                case 3:
+                    creaHuertos();
+                    break;
+                case 4:
+                    creaPlanDeCosecha();
+                    break;
+                case 5:
+                    asignaCosechadoresAPlan();
+                    break;
+                case 6:
+                    listaCultivos();
+                    break;
+                case 7:
+                    listaHuertos();
+                    break;
+                case 8:
+                    listaPersonas();
+                    break;
+                case 9:
+                    listaPlanesCosecha();
+                    break;
+                case 10:
+                    System.out.println("Cerrando programa ...");
+                    System.exit(0);
+                    break;
+            }
+        } while (opcion != 10);
     }
 
     private void creaPersona() {
