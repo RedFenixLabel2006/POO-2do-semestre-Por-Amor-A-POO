@@ -289,10 +289,7 @@ public class GestionHuertosApp {
         String[] propietarios = ControlProduccion.listPropietarios();
         for (String pr : propietarios) {
             String[] datosP = pr.split(";");
-            if (datosP[4] == null) {
-                datosP[4] = "S/A";
-            }
-            if (datosP[5] == null) {
+            if (datosP[5] == null || datosP.length < 5) {
                 datosP[5] = "0";
             }
             System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
@@ -307,10 +304,7 @@ public class GestionHuertosApp {
         String[] supervisores = ControlProduccion.listSupervisores();
         for (String s : supervisores) {
             String[] datosS = s.split(";");
-            if (datosS[4] == null) {
-                datosS[4] = "S/A";
-            }
-            if (datosS[5] == null) {
+            if (datosS[5] == null || datosS.length < 5) {
                 datosS[5] = "S/A";
             }
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
@@ -326,9 +320,6 @@ public class GestionHuertosApp {
         String[] cosechadores = ControlProduccion.listCosechadores();
         for (String c : cosechadores) {
             String[] datos = c.split(";");
-            if (datos[4] == null) {
-                datos[4] = "S/A";
-            }
             if (datos[5] == null) {
                 datos[5] = "0";
             }
