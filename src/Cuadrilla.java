@@ -16,6 +16,8 @@ public class Cuadrilla {
         nombre = nom;
         supervisor = sup;
         planCosecha = plan;
+        //iniciado asi solo por no uso aun
+        maximoCosechadores = 100;
     }
 
     public int getId() {return id;}
@@ -32,7 +34,7 @@ public class Cuadrilla {
 
     public boolean addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ){
 
-        if (findCosechadorByRut(cos) == null) {
+        if (findCosechadorByRut(cos) == null && cosechadorAsignados.size() <= maximoCosechadores) {
             cosechadorAsignados.add(new CosechadorAsignado(flni, fFin, meta, this, cos));
             return true;
         }

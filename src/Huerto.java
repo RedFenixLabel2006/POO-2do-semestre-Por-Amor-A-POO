@@ -38,8 +38,7 @@ public class Huerto {
         if(getCuartelById(id) != null){
             return false;
         }else{
-            Huerto h = new Huerto(nombre, superficie, ubicacion, propietario);
-            cuarteles.add(new Cuartel(id, superficie, cultivo, h));
+            cuarteles.add(new Cuartel(id, superficie, cultivo, this));
             return true;
         }
     }

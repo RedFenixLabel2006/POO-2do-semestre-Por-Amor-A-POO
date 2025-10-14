@@ -20,15 +20,5 @@ public class Supervisor extends Persona {
     public void setCuadrilla(Cuadrilla cuadrilla) {
         this.cuadrilla = cuadrilla;
     }
-    @Override
-    public String toString() {
-        return "Supervisor{" +
-                "nombre='" + getNombre() + '\'' +
-                ", rut=" + getRut() +
-                ", email='" + getEmail() + '\'' +
-                ", direccion='" + getDireccion() + '\'' +
-                ", profesion='" + profesion + '\'' +
-                ", cuadrilla=" + (cuadrilla != null ? cuadrilla.getNombre() : "No asignada") +
-                '}';
-    }
+
 }
