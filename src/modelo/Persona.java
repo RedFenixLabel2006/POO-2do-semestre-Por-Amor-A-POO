@@ -1,4 +1,7 @@
-abstract class Persona {
+package modelo;
+import utilidades.*;
+
+public abstract class Persona {
     private Rut rut;
     private String nombre;
     private String email;

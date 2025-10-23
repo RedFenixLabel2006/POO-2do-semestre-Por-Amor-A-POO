@@ -1,6 +1,10 @@
+package controlador;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.*;
+import utilidades.*;
 
 
 public class ControlProduccion {
@@ -58,7 +62,7 @@ public class ControlProduccion {
 
         if(buscarHuerto(nombre)!=null){return false;}
 
-       if (buscarPersonas(rutPropietario,Propietario.class) != null) {
+       if (buscarPersonas(rutPropietario, Propietario.class) != null) {
             //esta linea esta mal o bien el intel anda perdido
             Huerto h = new Huerto(nombre, superficie, ubicacion, buscarPersonas(rutPropietario, Propietario.class));
             huertos.add(h);
@@ -131,7 +135,7 @@ public class ControlProduccion {
             return false;
         } else{
             PlanCosecha cosecha = buscarPlanCosecha(idPlan);
-            Supervisor supervisor = buscarPersonas(rutSup,Supervisor.class);
+            Supervisor supervisor = buscarPersonas(rutSup, Supervisor.class);
 
             if (supervisor == null || supervisor.getCuadrilla() != null){
                 return false;
@@ -151,7 +155,7 @@ public class ControlProduccion {
             return false;
         } else {
             PlanCosecha plan = buscarPlanCosecha(idPlan);
-            Cosechador cose = buscarPersonas(rutCosechador,Cosechador.class);
+            Cosechador cose = buscarPersonas(rutCosechador, Cosechador.class);
 
             if (plan.getInicio().isAfter(fInicio) || plan.getFinEstimado().isAfter(fFin) || cose == null){
                 return false;
@@ -269,25 +273,25 @@ public class ControlProduccion {
         Rut rutCose = new Rut("22.232.233-2");
 
         createPropietario(rutProp, "Lucas", "lucas@hola.com", "Los Santos", "Av. Principal 100");
-        createSupervisor(rutSup, "Supervisor", "edgar@hola.com", "Calle Norte 500", "Ingeniero Agrónomo");
-        createCosechador(rutCose, "Cosechador", "rodo@gmail.com", "Avenida X", LocalDate.of(1995, 3, 10));
+        createSupervisor(rutSup, "modelo.Supervisor", "edgar@hola.com", "Calle Norte 500", "Ingeniero Agrónomo");
+        createCosechador(rutCose, "modelo.Cosechador", "rodo@gmail.com", "Avenida X", LocalDate.of(1995, 3, 10));
 
 
         createCultivo(10, "Trigo", "Invierno", 2.5f);
 
 
-        createHuerto("Huerto Otoño", 1000f, "Los Santos", rutProp);
+        createHuerto("modelo.Huerto Otoño", 1000f, "Los Santos", rutProp);
 
 
-        addCuartelToHuerto("Huerto Otoño", 101, 500f, 10);
+        addCuartelToHuerto("modelo.Huerto Otoño", 101, 500f, 10);
 
 
         createPlanCosecha(1212, "Cosecha Trigo 2000",
                 LocalDate.of(2000, 10, 26),
                 LocalDate.of(2000, 10, 30),
-                100.0, 500.0f, "Huerto Otoño", 101);
+                100.0, 500.0f, "modelo.Huerto Otoño", 101);
 
-        addCuadrillaToPlan(1212, 1, "Cuadrilla Norte", rutSup);
+        addCuadrillaToPlan(1212, 1, "modelo.Cuadrilla Norte", rutSup);
         addCosechadorToCuadrilla(1212, 1,
                 LocalDate.of(2000, 10, 26),
                 LocalDate.of(2000, 10, 30),

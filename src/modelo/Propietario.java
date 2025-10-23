@@ -1,5 +1,7 @@
-import java.util.ArrayList;
+package modelo;
 
+import java.util.ArrayList;
+import utilidades.*;
 
 public class Propietario extends Persona {
     private String direccionComercial;

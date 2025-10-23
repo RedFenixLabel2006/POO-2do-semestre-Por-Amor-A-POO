@@ -1,3 +1,6 @@
+package modelo;
+import utilidades.*;
+
 public class Supervisor extends Persona {
     private String profesion;
     private Cuadrilla cuadrilla;

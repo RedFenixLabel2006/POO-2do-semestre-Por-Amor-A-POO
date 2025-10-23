@@ -1,3 +1,5 @@
+package modelo;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -11,7 +13,7 @@ public class Cuadrilla {
 
     private ArrayList<CosechadorAsignado> cosechadorAsignados = new ArrayList<>();
 
-    public Cuadrilla(int id, String nom,Supervisor sup, PlanCosecha plan) {
+    public Cuadrilla(int id, String nom, Supervisor sup, PlanCosecha plan) {
         this.id = id;
         nombre = nom;
         supervisor = sup;

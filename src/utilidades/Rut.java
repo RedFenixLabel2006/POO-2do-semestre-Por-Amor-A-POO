@@ -1,3 +1,5 @@
+package utilidades;
+
 public class Rut {
     private String rut;
 

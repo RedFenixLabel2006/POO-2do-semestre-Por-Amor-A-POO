@@ -1,3 +1,7 @@
+package modelo;
+
+import utilidades.EstadoFenologico;
+
 import java.util.ArrayList;
 
 public class Cuartel {
