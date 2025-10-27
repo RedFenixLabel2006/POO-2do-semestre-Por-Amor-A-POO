@@ -1,41 +1,32 @@
 package modelo;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
-import utilidades.Rut;
-
+import java.util.List;
+import java.time.LocalDate;
+import utilidades.Rut; // Asumiendo que 'Rut' está en utilidades
 
 public class Cosechador extends Persona {
 
     private LocalDate fechaNacimiento;
-
-        // Relaciones: un cosechador puede tener muchas asignaciones
-    private ArrayList<Cuadrilla> cuadrillas;
+    private List<CosechadorAsignado> asignaciones;
 
     public Cosechador(Rut rut, String nombre, String email, String direccion, LocalDate fechaNacimiento) {
         super(rut, nombre, email, direccion);
         this.fechaNacimiento = fechaNacimiento;
-        this.cuadrillas = new ArrayList<>();
+        this.asignaciones = new ArrayList<>();
     }
 
+    public void addAsignacion(CosechadorAsignado asignacion) {
+        if (!this.asignaciones.contains(asignacion)) {
+            this.asignaciones.add(asignacion);
+        }
+    }
+
+    public List<CosechadorAsignado> getAsignaciones() {
+        return asignaciones;
+    }
 
     public LocalDate getFechaNacimiento() {
         return fechaNacimiento;
     }
-
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
-        this.fechaNacimiento = fechaNacimiento;
-    }
-
-    public void addCuadrilla(CosechadorAsignado cosAs) {
-        if (cosAs != null){
-            this.cuadrillas.add(cosAs.getCuadrilla());
-        }
-    }
-
-    public Cuadrilla[] getCuadrillas() {
-        return cuadrillas.toArray(new Cuadrilla[cuadrillas.size()]);
-    }
 }
-
-
