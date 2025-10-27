@@ -27,7 +27,7 @@ public class GestionHuertosUI {
 
 
     public void menu() {
-        int opcion;
+        int opcion = 0;
         do {
 
             System.out.println("\n*** Sistema de Gestion de Huertos ***\n\n");
@@ -84,19 +84,119 @@ public class GestionHuertosUI {
             switch (opcion) {
                 case 1:
                     creaCultivo();
+                break;
+                case 2:
+                    creaHuertos();
+                break;
+                case 3:
+                    //pendiente
                     break;
-                    case 2:
-                        creaHuertos();
-                        break;
-                        case 3:
+                case 4:
+                    //pendiente
+                    break;
+                case 5:
+                    menu();
+                    break;
 
             }
-
         }while (opcion!=5);
+    }
+
+    private void menuPlanesCosecha(){
+        int opcion = 0;
+        do {
+            System.out.println("\n>>> SUBMENU PLANES DE COSECHA <<<\n");
+            System.out.println("1. Crear Plan de Cosecha");
+            System.out.println("2. Cambiar Estado de Plan");
+            System.out.println("3. Agregar Cuadrillas a Plan");
+            System.out.println("4. Agregar Cosechadores a Cuadrilla");
+            System.out.println("5. Agregar Pesaje a Cosechador");
+            System.out.println("6. Pagar Pesaje a Cosechador");
+            System.out.println("7. Volver");
+            System.out.println("   Opción: ");
+            while (opcion > 7 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+            }
+            switch (opcion) {
+                case 1:
+                    creaPlanDeCosecha();
+                    break;
+                case 2:
+                    //pendiente
+                    break;
+                case 3:
+                    //pendiente
+                    break;
+                case 4:
+                    //pendiente
+                    break;
+                case 5:
+                    //pendiente
+                    break;
+                case 6:
+                    //pendiente
+                    break;
+                case 7:
+                    menu();
+                    break;
+            }
+        }while (opcion!=7);
+    }
+    private void menuListados(){
+        int opcion = 0;
+        do {
+            System.out.println("\n>>> SUBMENU Listados <<<\n");
+            System.out.println("1. Listado de Propietarios");
+            System.out.println("2. Listado de Supervisores");
+            System.out.println("3. Listado de Cosechadores");
+            System.out.println("4. Listado de Cultivos");
+            System.out.println("5. Listado de Huertos");
+            System.out.println("6. Listado de Planes de Cosecha");
+            System.out.println("7. Listado Pesajes");
+            System.out.println("8. Listado Pesajes de un Cosechador");
+            System.out.println("9. Listado de Pagos");
+            System.out.println("10. Volver");
+            System.out.println("   Opción: ");
+            while (opcion > 7 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+            }
+            switch (opcion) {
+                case 1:
+                    //pendiente
+                    break;
+                case 2:
+                    //pendiente
+                    break;
+                case 3:
+                    //pendiente
+                    break;
+                case 4:
+                    //pendiente
+                    break;
+                case 5:
+                    //pendiente
+                    break;
+                case 6:
+                    //pendiente
+                    break;
+                case 7:
+                    //pendiente
+                    break;
+                case 8:
+                    //pendiente
+                    break;
+                case 9:
+                    //pendiente
+                    break;
+                case 10:
+                    menu();
+                    break;
+            }
+        }while (opcion!=10);
 
     }
-    private void menuPlanesCosecha(){}
-    private void menuListados(){}
 
 
 
