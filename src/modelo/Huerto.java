@@ -1,6 +1,10 @@
 package modelo;
 
+import utilidades.GestionHuertosException;
+
 import java.util.ArrayList;
+import java.util.Optional;
+
 public class Huerto {
     private String nombre;
     private float superficie;
@@ -10,7 +14,7 @@ public class Huerto {
     private Propietario propietario;
     public Huerto(String nombre, float superficie, String ubicacion , Propietario propietario) {
         this.nombre = nombre;
-        this.superficie = (float) superficie;
+        this.superficie = superficie;
         this.ubicacion = ubicacion;
         this.propietario = propietario;
         this.cuarteles = new ArrayList<>();
@@ -22,7 +26,7 @@ public class Huerto {
         return superficie;
     }
     public void setSuperficie(float superficie) {
-        this.superficie = (float) superficie;
+        this.superficie = superficie;
     }
     public String getUbicacion() {
         return ubicacion;
@@ -36,13 +40,19 @@ public class Huerto {
     public void setPropietario(Persona persona) {
         this.propietario = propietario;
     }
-    public boolean addCuartel(int id, float superficie, Cultivo cultivo ){
-        if(getCuartelById(id) != null){
-            return false;
-        }else{
-            cuarteles.add(new Cuartel(id, superficie, cultivo, this));
-            return true;
+
+    public void addCuartel(int id, float superficie, Cultivo cultivo )throws GestionHuertosException {
+        if (findCuartelById(id).isPresent()) {
+            throw new GestionHuertosException("Ya existe un cuartel con este id en este huerto");
         }
+        float s = 0;
+        for (Cuartel c : cuarteles) {
+            s += c.getSuperficie();
+        }
+        if (s+superficie > this.superficie) {
+            throw new GestionHuertosException("Cuartel excede el tamanio restante de huerto");
+        }
+        cuarteles.add(new Cuartel(id,superficie,cultivo, this));
     }
     public Cuartel getCuartel(int id){
         for(Cuartel c : cuarteles){
@@ -56,12 +66,14 @@ public class Huerto {
         return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
     }
 
-    private Cuartel getCuartelById(int id) {
+
+    //esta debe ser publica
+    public Optional<Cuartel> findCuartelById(int id) {
         for(Cuartel c : cuarteles){
             if(c.getId() == id){
-                return c;
+                return Optional.of(c);
             }
         }
-        return null;
+        return Optional.empty();
     }
 }

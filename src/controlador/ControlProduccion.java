@@ -3,6 +3,9 @@ package controlador;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import utilidades.GestionHuertosException;
+
 import modelo.*;
 import utilidades.*;
 
@@ -18,115 +21,69 @@ public class ControlProduccion {
         generateTestData();
     }
 
-    public boolean createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial){
+    public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
 
-        if (buscarPersonas(rut, Propietario.class) == null){
-            Propietario propietario = new Propietario(rut, nombre, email, dirParticular, dirComercial);
-            personas.add(propietario);
-            return true;
-        } else{
-            return false;
-        }
-    }
-
-    public boolean createSupervisor(Rut rut, String nombre, String email, String direccion, String profesion){
-        if (buscarPersonas(rut, Supervisor.class) == null){
-            Supervisor supervisor = new Supervisor(rut, nombre, email, direccion, profesion);
-            personas.add(supervisor);
-            return true;
+        if (findPropietarioByRut(rut).isEmpty()) {
+            personas.add(new Propietario(rut,nombre,email,dirParticular,dirComercial));
         } else {
-            return false;
-        }
-    }
-
-    public boolean createCosechador(Rut rut, String nombre, String email, String direccion, LocalDate fechaNacimiento){
-        if (buscarPersonas(rut, Cosechador.class) == null){
-            Cosechador cosechador = new Cosechador(rut, nombre, email, direccion, fechaNacimiento);
-            personas.add(cosechador);
-            return true;
-        } else{
-            return false;
+            throw new GestionHuertosException("Ya existe un Propietario con este rut");
         }
 
     }
 
-    public boolean createCultivo(int id, String especie, String variedad, float rendimiento){
-        if (buscarCultivo(id) == null){
+    public void createSupervisor(Rut rut, String nombre, String email, String direccion, String profesion) throws GestionHuertosException{
+        if (findSupervisorByRut(rut).isEmpty()) {
+            personas.add(new Supervisor(rut,nombre,email,direccion,profesion));
+        } else {
+            throw new GestionHuertosException("Ya existe un Supervisor con este rut");
+        }
+    }
+
+    public void createCosechador(Rut rut, String nombre, String email, String direccion, LocalDate fechaNacimiento) throws GestionHuertosException{
+        if (findCosechadorByRut(rut).isEmpty()) {
+            personas.add(new Cosechador(rut ,nombre,email,direccion,fechaNacimiento));
+        } else {
+            throw new GestionHuertosException("Ya existe un Cosechador con este rut");
+        }
+
+    }
+
+    public void createCultivo(int id, String especie, String variedad, float rendimiento)throws GestionHuertosException{
+        if (findCultivoById(id).isEmpty()){
             cultivos.add(new Cultivo(id, especie, variedad, rendimiento));
-            return true;
+        } else {
+            throw new GestionHuertosException("Ya existe un cultivo con este id");
         }
-        return false;
-    }
-
-    public boolean createHuerto(String nombre, Float superficie, String ubicacion, Rut rutPropietario){
-
-        if(buscarHuerto(nombre)!=null){return false;}
-
-       if (buscarPersonas(rutPropietario, Propietario.class) != null) {
-            //esta linea esta mal o bien el intel anda perdido
-            Huerto h = new Huerto(nombre, superficie, ubicacion, buscarPersonas(rutPropietario, Propietario.class));
-            huertos.add(h);
-
-              return true;
-       }
-
-
-        return false;
-    }
-
-    private <t extends Persona> t buscarPersonas(Rut rut, Class<t> clase){
-        for(Persona p : personas){
-            if (p.getRut().equals(rut) && clase.equals(p.getClass())){
-                return clase.cast(p);
-            }
-        }
-        return null;
-    }
-
-    private Cultivo buscarCultivo(int id){
-        for (Cultivo c : cultivos){
-            if (id == (c.getId())){return c;}
-        }
-        return  null;
-    }
-
-    private Huerto buscarHuerto(String nom){
-        for (Huerto h : huertos){
-            if (nom.equals(h.getNombre())){
-                return h;
-            }
-        }
-        return  null;
-    }
-
-    private PlanCosecha buscarPlanCosecha(int id){
-        for (PlanCosecha pc : planes){
-            if (id == (pc.getId())){return pc;}
-        }
-        return null;
     }
 
 
+    public void createHuerto(String nombre, Float superficie, String ubicacion, Rut rutPropietario) throws GestionHuertosException{
 
-    public boolean addCuartelToHuerto(String nombreHuerto, int idCuartel, float superficie, int idCultivo ){
-        if (buscarHuerto(nombreHuerto) != null){
-            buscarHuerto(nombreHuerto).addCuartel(idCuartel,superficie, buscarCultivo(idCultivo));
-            return true;
-        }
-        return false;
+     if (findHuertoByNombre(nombre).isPresent()){throw new GestionHuertosException("No se puede crear huerto con el mismo nombre");}
+     Propietario p = findPropietarioByRut(rutPropietario).orElseThrow(()-> new GestionHuertosException("No existe propietario con este Rut"));
+
+     huertos.add(new Huerto(nombre,superficie,ubicacion,p));
     }
 
-    public boolean createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
-        if (buscarPlanCosecha(idPlan) == null){
-            if (inicio.isBefore(finEstim)){
-                if (buscarHuerto(nomHuerto) != null && buscarHuerto(nomHuerto).getCuartel(idCuartel) != null) {
-                    Cuartel cuartel = buscarHuerto(nomHuerto).getCuartel(idCuartel);
-                    planes.add(new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,cuartel));
-                    return true;
-                }
-            }
-        }
-        return false;
+    public void addCuartelToHuerto(String nombreHuerto, int idCuartel, float superficie, int idCultivo )throws GestionHuertosException{
+        Huerto huerto = findHuertoByNombre(nombreHuerto).orElseThrow(() -> new GestionHuertosException("No existe un huerto con este nombre"));
+        Cultivo cultivo = findCultivoById(idCultivo).orElseThrow(() -> new GestionHuertosException("No existe cultivo con ese id"));
+
+        huerto.addCuartel(idCuartel,superficie,cultivo);
+
+    }
+
+    public void changeEstadoCuartel(String nomHuerto, int idCuartel, EstadoFenologico estado)throws GestionHuertosException{
+        Huerto h = findHuertoByNombre(nomHuerto).orElseThrow(()-> new GestionHuertosException("No existe huerto con este nombre"));
+        Cuartel c = h.findCuartelById(idCuartel).orElseThrow(() -> new GestionHuertosException("No existe cuartel con ese id en este huerto") );
+
+        h.findCuartelById(idCuartel).get().setEstado(estado);
+        //no se si esto de abajo sirve
+        c.setEstado(estado);
+    }
+
+    public void createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
+
     }
 
     public boolean addCuadrillaToPlan(int idPlan, int idCuad, String nomCuad, Rut rutSup){
@@ -266,11 +223,72 @@ public class ControlProduccion {
     }
 
 
+    private Optional<Propietario> findPropietarioByRut(Rut rut){
+        for (Persona pe : personas) {
+            if (pe.getRut().equals(rut) && pe instanceof Propietario) {
+                return Optional.of((Propietario) pe);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Cosechador> findCosechadorByRut(Rut rut){
+        for (Persona pe : personas) {
+            if (pe.getRut().equals(rut) && pe instanceof Cosechador) {
+                return Optional.of((Cosechador) pe);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Supervisor> findSupervisorByRut(Rut rut){
+        for (Persona pe : personas) {
+            if (pe.getRut().equals(rut) && pe instanceof Supervisor) {
+                return Optional.of((Supervisor) pe);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Cultivo> findCultivoById(int id){
+        for (Cultivo c : cultivos){
+            if (id == (c.getId())){
+                return Optional.of(c);
+            }
+        }
+        return  Optional.empty();
+    }
+
+    private Optional<Huerto> findHuertoByNombre(String nombre){
+        for (Huerto h : huertos){
+            if (nombre.equals(h.getNombre())){
+                return Optional.of(h);
+            }
+        }
+        return  Optional.empty();
+    }
+
+    private Optional <PlanCosecha> findPlanCosechaById(int id){
+        for (PlanCosecha p : planes){
+            if (id == (p.getId())){
+                return Optional.of(p);
+            }
+        }
+        return  Optional.empty();
+    }
+
+    private Optional <Pesaje> findPesajeById(int id){
+        //pendiente
+    }
+
+    private Optional <PagoPesaje> findPagoPesajeById(int id){
+        //pendiente
+    }
+
+
     private void generateTestData() {
 
-        Rut rutProp = new Rut("22.193.400-8");
-        Rut rutSup = new Rut("11.111.111-1");
-        Rut rutCose = new Rut("22.232.233-2");
+
 
         createPropietario(rutProp, "Lucas", "lucas@hola.com", "Los Santos", "Av. Principal 100");
         createSupervisor(rutSup, "modelo.Supervisor", "edgar@hola.com", "Calle Norte 500", "Ingeniero Agrónomo");

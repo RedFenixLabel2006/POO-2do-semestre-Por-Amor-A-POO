@@ -1,9 +1,11 @@
 package modelo;
 
 import utilidades.EstadoPlan;
+import utilidades.GestionHuertosException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Optional;
 
 
 public class PlanCosecha {
@@ -62,25 +64,19 @@ public class PlanCosecha {
 
 
 
-    public boolean addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor ){
-        if (findCuadrillaById(idCuad) !=null){
-            return false;
+    public void addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor )throws GestionHuertosException{
+        if (findCuadrillaById(idCuad).isPresent()){
+            throw new GestionHuertosException("Ya existe una cuadrilla con este nombre en este plan");
         }
         Cuadrilla nuevaCuadrilla = new Cuadrilla(idCuad, nomCuadrilla, supervisor, this);
         supervisor.setCuadrilla(nuevaCuadrilla);
         cuadrillas.add(nuevaCuadrilla);
-        return true;
-
     }
 
-    public boolean addCosechadorToCuadrilla(int idCuad, LocalDate flni, LocalDate fFin, double meta, Cosechador cos){
+    public void addCosechadorToCuadrilla(int idCuad, LocalDate flni, LocalDate fFin, double meta, Cosechador cos)throws GestionHuertosException {
 
-        for (Cuadrilla cuadrilla: cuadrillas){
-            if (cuadrilla.getId() == idCuad){
-                return cuadrilla.addCosechador(flni, fFin, meta, cos);
-            }
-        }
-        return false;
+        Cuadrilla c = findCuadrillaById(idCuad).orElseThrow(() -> new GestionHuertosException("No existe cuadrilla con ese id en este plan cosecha"));
+        c.addCosechador(flni,fFin,meta,cos);
     }
 
     public Cuadrilla[] getCuadrillas(){
@@ -92,12 +88,12 @@ public class PlanCosecha {
 
     }
 
-    public Cuadrilla findCuadrillaById(int idCuad){
+    private Optional<Cuadrilla> findCuadrillaById(int idCuad){
         for (Cuadrilla cuadrilla: cuadrillas){
             if (cuadrilla.getId() == idCuad){
-                return cuadrilla;
+                return Optional.of(cuadrilla);
             }
         }
-        return null;
+        return Optional.empty();
     }
 }
