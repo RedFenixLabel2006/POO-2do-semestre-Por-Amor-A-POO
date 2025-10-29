@@ -22,7 +22,11 @@ public class PagoPesaje {
         return fecha;
     }
     public double getMonto(){
-        return 0.01;
+        double monto = 0;
+        for(Pesaje p: pesajes){
+            monto += p.getMonto();
+        }
+        return monto;
     }
     public Pesaje[] getPesajes(){
         return pesajes.toArray(new Pesaje[pesajes.size()]);

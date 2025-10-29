@@ -37,7 +37,7 @@ public class Pesaje {
     public double getPrecioKg() {
         return precioKg;
     }
-    public double monto() {
+    public double getMonto() {
         return cantidadKg * precioKg;
     }
     public CosechadorAsignado getCosechadorAsignado() {
