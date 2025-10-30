@@ -201,10 +201,10 @@ public class GestionHuertosUI {
 
 
     private void creaPersona() {
-        System.out.println("Creando una persona . . .");
-        System.out.println("Rol persona (1=modelo.Propietario, 2=modelo.Supervisor, 3=modelo.Cosechador): ");
+        System.out.println("Creando una persona...");
+        System.out.println("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
         int opcion = sc.nextInt();
-        System.out.println("utilidades.Rut: ");
+        System.out.println("Rut: ");
         Rut rut = new Rut(sc.next());
         System.out.println("Nombre: ");
         String nombre = sc.next();
