@@ -77,34 +77,33 @@ public class ControlProduccion {
         Huerto h = findHuertoByNombre(nomHuerto).orElseThrow(()-> new GestionHuertosException("No existe huerto con este nombre"));
         Cuartel c = h.findCuartelById(idCuartel).orElseThrow(() -> new GestionHuertosException("No existe cuartel con ese id en este huerto") );
 
-        h.findCuartelById(idCuartel).get().setEstado(estado);
-        //no se si esto de abajo sirve
-        c.setEstado(estado);
+        h.setEstadoCuartel(idCuartel, estado);
     }
 
-    public void createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ){
+    public void createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ) throws GestionHuertosException{
+        if (findPlanCosechaById(idPlan).isPresent()){
+            throw new GestionHuertosException("Ya existe un plan con este id");
+        }
+        Huerto h = findHuertoByNombre(nomHuerto).orElseThrow(() -> new GestionHuertosException("No exise huerto con este nombre"));
+        Cuartel c = h.findCuartelById(idCuartel).orElseThrow(() -> new GestionHuertosException("No existe un cuartel en este huerto con dicho id"));
+
+        PlanCosecha p = new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,c);
+        planes.add(p);
+
+        //control tiene todos los planes cosecha asi q no es necesario q addplancosecha valide si ya lo tiene dado q se
+        //esta creando, entonces si no esta creado tampoco puede estar agregado
+        c.addPlanCosecha(p);
+    }
+
+
+    public void changeEstadoPlan(int idplan, EstadoFenologico estado){
 
     }
+
 
     public boolean addCuadrillaToPlan(int idPlan, int idCuad, String nomCuad, Rut rutSup){
 
-        if (buscarPlanCosecha(idPlan) == null){
-            return false;
-        } else{
-            PlanCosecha cosecha = buscarPlanCosecha(idPlan);
-            Supervisor supervisor = buscarPersonas(rutSup, Supervisor.class);
 
-            if (supervisor == null || supervisor.getCuadrilla() != null){
-                return false;
-            }
-            if (buscarCuadrilla(idCuad,idPlan) != null){
-                return false;
-            }else {
-                cosecha.addCuadrilla(idCuad,nomCuad, supervisor);
-                return true;
-
-            }
-        }
     }
 
     public boolean addCosechadorToCuadrilla(int idPlan, int idCuadrilla, LocalDate fInicio, LocalDate fFin, double meta, Rut rutCosechador){

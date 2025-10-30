@@ -1,5 +1,6 @@
 package modelo;
 
+import utilidades.EstadoFenologico;
 import utilidades.GestionHuertosException;
 
 import java.util.ArrayList;
@@ -66,8 +67,14 @@ public class Huerto {
         return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
     }
 
+    public void setEstadoCuartel(int id, EstadoFenologico estado)throws GestionHuertosException{
+        Cuartel c = findCuartelById(id).orElseThrow(()-> new GestionHuertosException("No se encuentra cuartel con este id en este huerto"));
 
-    //esta debe ser publica
+        if (c.setEstado(estado)== false){
+            throw new GestionHuertosException("Estado fenealogico no posible");
+        }
+    }
+
     public Optional<Cuartel> findCuartelById(int id) {
         for(Cuartel c : cuarteles){
             if(c.getId() == id){

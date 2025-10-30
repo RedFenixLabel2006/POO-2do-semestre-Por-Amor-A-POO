@@ -60,7 +60,24 @@ public class PlanCosecha {
     }
 
     public EstadoPlan getEstado() {return estado;}
-    public void setEstado(EstadoPlan estado) {this.estado = estado;}
+    public boolean setEstado(EstadoPlan estado) {
+
+        switch (this.estado) {
+            case EstadoPlan.PLANIFICADO:
+                if (estado == EstadoPlan.CANCELADO || estado == EstadoPlan.EJECUTANDO) {
+                    this.estado=estado;
+                    return true;
+                }
+            case EstadoPlan.EJECUTANDO:
+                if (estado == EstadoPlan.CANCELADO || estado == EstadoPlan.CERRADO) {
+                    this.estado=estado;
+                    return true;
+                }
+            default:
+                return false;
+        }
+
+    }
 
 
 
