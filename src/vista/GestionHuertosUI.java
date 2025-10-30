@@ -89,10 +89,10 @@ public class GestionHuertosUI {
                     creaHuertos();
                 break;
                 case 3:
-                    //pendiente
+                    agregaCuartelesAHuerto();
                     break;
                 case 4:
-                    //pendiente
+                    cambiaEstadoCuartel();
                     break;
                 case 5:
                     menu();
@@ -123,19 +123,19 @@ public class GestionHuertosUI {
                     creaPlanDeCosecha();
                     break;
                 case 2:
-                    //pendiente
+                    cambiaEstadoPlan();
                     break;
                 case 3:
-                    //pendiente
+                    agregaCuadrillaAPlan();
                     break;
                 case 4:
-                    //pendiente
+                    asignaCosechadoresAPlan();
                     break;
                 case 5:
-                    //pendiente
+                    agregaPesaje();
                     break;
                 case 6:
-                    //pendiente
+                    agregaPagoPesajes();
                     break;
                 case 7:
                     menu();
