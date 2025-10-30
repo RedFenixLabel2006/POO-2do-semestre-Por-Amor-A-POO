@@ -2,21 +2,19 @@ package vista;
 
 import controlador.ControlProduccion;
 
-import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 import utilidades.*;
-import controlador.*;
 
 //Creado por Edgar Y Felipe
 
-public class GestionHuertosApp {
+public class GestionHuertosUI {
     private Scanner sc = new Scanner(System.in);
     ControlProduccion ControlProduccion = new ControlProduccion();
 
     public static void main(String[] args) {
-        GestionHuertosApp gApp = new GestionHuertosApp();
+        GestionHuertosUI gApp = new GestionHuertosUI();
         gApp.sc.useDelimiter("[\n]");
         gApp.menu();
 
