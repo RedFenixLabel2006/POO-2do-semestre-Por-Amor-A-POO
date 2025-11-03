@@ -1,35 +1,66 @@
 package modelo;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.List;
 
 public class Cuadrilla {
     private int id;
     private String nombre;
+    public static int maximoCosechadores;
 
-    private List<CosechadorAsignado> asignaciones;
+    private Supervisor supervisor;
+    private PlanCosecha planCosecha;
 
-    public Cuadrilla(int id, String nombre) {
+    private ArrayList<CosechadorAsignado> cosechadorAsignados = new ArrayList<>();
+
+    public Cuadrilla(int id, String nom, Supervisor sup, PlanCosecha plan) {
         this.id = id;
-        this.nombre = nombre;
-        this.asignaciones = new ArrayList<>();
+        nombre = nom;
+        supervisor = sup;
+        planCosecha = plan;
+        //iniciado asi solo por no uso aun
+        maximoCosechadores = 100;
     }
 
-    public void addAsignacion(CosechadorAsignado asignacion) {
-        if (!this.asignaciones.contains(asignacion)) {
-            this.asignaciones.add(asignacion);
+    public int getId() {return id;}
+    public String getNombre() {return nombre;}
+    public void setNombre(String nombre) {this.nombre = nombre;}
+
+    public Supervisor getSupervisor(){
+        return supervisor;
+    }
+
+    public PlanCosecha getPlanCosecha(){
+        return planCosecha;
+    }
+
+    public boolean addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ){
+
+        if (findCosechadorByRut(cos) == null && cosechadorAsignados.size() <= maximoCosechadores) {
+            cosechadorAsignados.add(new CosechadorAsignado(flni, fFin, meta, this, cos));
+            return true;
         }
+        return false;
     }
 
-    public List<CosechadorAsignado> getAsignaciones() {
-        return asignaciones;
+    public Cosechador[] getCosechadores(){
+        return cosechadorAsignados.toArray(new Cosechador[cosechadorAsignados.size()]);
     }
 
-    public int getId() {
-        return id;
+    public static int getMaximoCosechadores(){
+        return maximoCosechadores;
     }
 
-    public String getNombre() {
-        return nombre;
+    public void setMaximoCosechadores(int maximoCosechadores) {
+        this.maximoCosechadores = maximoCosechadores;
+    }
+
+    private Cosechador findCosechadorByRut(Cosechador cosechador){
+        for (CosechadorAsignado cosechadorAsignado: cosechadorAsignados){
+            if (cosechadorAsignado.getCosechador().getRut().equals(cosechador.getRut())){
+                return cosechador;
+            }
+        }
+        return null;
     }
 }
