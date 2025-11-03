@@ -2,6 +2,7 @@ package modelo;
 
 import java.time.LocalDate;
 
+
 public class CosechadorAsignado {
     private LocalDate desde;
     private LocalDate hasta;
@@ -18,10 +19,10 @@ public class CosechadorAsignado {
         this.cuadrilla = cuadrilla;
         this.cosechador = cosechador;
 
-        this.cosechador.addAsignacion(this);
-        this.cuadrilla.addAsignacion(this);
+        this.cosechador.addCuadrilla(this);
     }
 
+    // Gets y sets
     public LocalDate getDesde() {
         return desde;
     }
@@ -46,6 +47,7 @@ public class CosechadorAsignado {
         this.meta = meta;
     }
 
+//
     public Cuadrilla getCuadrilla() {
         return cuadrilla;
     }
@@ -53,4 +55,6 @@ public class CosechadorAsignado {
     public Cosechador getCosechador() {
         return cosechador;
     }
+
+
 }
