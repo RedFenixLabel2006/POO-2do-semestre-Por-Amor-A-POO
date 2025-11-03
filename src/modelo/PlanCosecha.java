@@ -79,6 +79,14 @@ public class PlanCosecha {
 
     }
 
+    public double getCumplimientoMeta(){
+        double kilosPesados;
+        for (Cuadrilla cuad : cuadrillas) {
+            kilostotales += cuad.getKilosPesados();
+        }
+        return ((kilostotales*100)/metaKilos);
+    }
+
 
 
     public void addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor )throws GestionHuertosException{

@@ -1,6 +1,7 @@
 package modelo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 
 public class CosechadorAsignado {
@@ -10,6 +11,7 @@ public class CosechadorAsignado {
 
     private Cuadrilla cuadrilla;
     private Cosechador cosechador;
+    private ArrayList<Pesaje> pesajes;
 
     public CosechadorAsignado(LocalDate desde, LocalDate hasta, double meta,
                               Cuadrilla cuadrilla, Cosechador cosechador) {
@@ -18,6 +20,7 @@ public class CosechadorAsignado {
         this.meta = meta;
         this.cuadrilla = cuadrilla;
         this.cosechador = cosechador;
+        pesajes = new ArrayList<>();
 
         this.cosechador.addCuadrilla(this);
     }
@@ -27,27 +30,16 @@ public class CosechadorAsignado {
         return desde;
     }
 
-    public void setDesde(LocalDate desde) {
-        this.desde = desde;
-    }
 
     public LocalDate getHasta() {
         return hasta;
     }
 
-    public void setHasta(LocalDate hasta) {
-        this.hasta = hasta;
-    }
 
-    public double getMeta() {
+    public double getMetaKilos() {
         return meta;
     }
 
-    public void setMeta(double meta) {
-        this.meta = meta;
-    }
-
-//
     public Cuadrilla getCuadrilla() {
         return cuadrilla;
     }
@@ -56,5 +48,31 @@ public class CosechadorAsignado {
         return cosechador;
     }
 
+    public double getCumplimientoMeta(){
+
+    }
+
+    public int getNroPesajesImpagos(){
+
+    }
+
+    public double getMontoPesajesImpagos(){
+
+    }
+
+    public int getNroPesajesPagos(){
+
+    }
+
+    public double getMontoPesajesPagos(){
+
+    }
+    public void addPesajes(){
+
+    }
+
+    public Pesaje[] getPesajes(){
+        return pesajes.toArray(new Pesaje[0]);
+    }
 
 }
