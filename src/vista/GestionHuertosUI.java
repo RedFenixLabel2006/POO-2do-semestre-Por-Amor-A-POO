@@ -11,36 +11,36 @@ import utilidades.*;
 
 public class GestionHuertosUI {
     private Scanner sc = new Scanner(System.in);
-    ControlProduccion ControlProduccion = new ControlProduccion();
+    private ControlProduccion ControlProduccion = ControlProduccion().getInstance;
 
-    public static void main(String[] args) {
-        GestionHuertosUI gApp = new GestionHuertosUI();
-        gApp.sc.useDelimiter("[\n]");
-        gApp.menu();
+    private static GestionHuertosUI instance = null;
 
+    GestionHuertosUI() {}
+
+    public static GestionHuertosUI getInstance() {
+        if (instance == null) {
+            instance = new GestionHuertosUI();
+        }
+        return instance;
     }
 
-    private void menu() {
-        int opcion;
+
+
+    public void menu() {
+        int opcion = 0;
         do {
 
-            System.out.println("");
-            System.out.println(" *** Sistema de Gestion de Huertos ***");
-            System.out.println("MENÚ DE OPCIONES");
-            System.out.println("1. Crear Persona");
-            System.out.println("2. Crear modelo.Cultivo");
-            System.out.println("3. Crear modelo.Huerto");
-            System.out.println("4. Crear Plan de Cosecha");
-            System.out.println("5. Asignar Cosechadores a Plan");
-            System.out.println("6. Listar Cultivos");
-            System.out.println("7. Listar Huertos");
-            System.out.println("8. Listar Personas");
-            System.out.println("9. Listar Planes de Cosecha");
-            System.out.println("10. Salir");
+            System.out.println("\n*** Sistema de Gestion de Huertos ***\n\n");
+            System.out.println("MENÚ PRINCIPAL");
+            System.out.println("1. Crear Personas");
+            System.out.println("2. Menú Huertos");
+            System.out.println("3. Menú Planes de Cosecha");
+            System.out.println("4. Menú Listados");
+            System.out.println("5. Salir");
             System.out.println("   Opción: ");
             opcion = sc.nextInt();
 
-            while (opcion > 10 || opcion < 1) {
+            while (opcion > 5 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
                 opcion = sc.nextInt();
 
@@ -50,42 +50,161 @@ public class GestionHuertosUI {
                     creaPersona();
                     break;
                 case 2:
-                    creaCultivo();
+                    menuHuertos();
                     break;
                 case 3:
-                    creaHuertos();
+                    menuPlanesCosecha();
                     break;
                 case 4:
-                    creaPlanDeCosecha();
+                    menuListados();
                     break;
                 case 5:
-                    asignaCosechadoresAPlan();
-                    break;
-                case 6:
-                    listaCultivos();
-                    break;
-                case 7:
-                    listaHuertos();
-                    break;
-                case 8:
-                    listaPersonas();
-                    break;
-                case 9:
-                    listaPlanesCosecha();
-                    break;
-                case 10:
                     System.out.println("Cerrando programa ...");
                     System.exit(0);
                     break;
             }
-        } while (opcion != 10);
+        } while (opcion != 5);
     }
 
-    private void creaPersona() throws GestionHuertosException{
-        System.out.println("Creando una persona . . .");
-        System.out.println("Rol persona (1=modelo.Propietario, 2=modelo.Supervisor, 3=modelo.Cosechador): ");
+    private void menuHuertos(){
+        int opcion = 0;
+        do {
+            System.out.println("\n>>> SUBMENU HUERTOS <<<\n");
+            System.out.println("1. Crear Cultivo");
+            System.out.println("2. Crear Huerto");
+            System.out.println("3. Agregar Cuarteles a Huerto");
+            System.out.println("4. Cambiar Estado Cuartel");
+            System.out.println("5. Volver");
+            System.out.println("   Opción: ");
+            while (opcion > 5 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+
+            }
+            switch (opcion) {
+                case 1:
+                    creaCultivo();
+                break;
+                case 2:
+                    creaHuertos();
+                break;
+                case 3:
+                    agregaCuartelesAHuerto();
+                    break;
+                case 4:
+                    cambiaEstadoCuartel();
+                    break;
+                case 5:
+                    menu();
+                    break;
+
+            }
+        }while (opcion!=5);
+    }
+
+    private void menuPlanesCosecha(){
+        int opcion = 0;
+        do {
+            System.out.println("\n>>> SUBMENU PLANES DE COSECHA <<<\n");
+            System.out.println("1. Crear Plan de Cosecha");
+            System.out.println("2. Cambiar Estado de Plan");
+            System.out.println("3. Agregar Cuadrillas a Plan");
+            System.out.println("4. Agregar Cosechadores a Cuadrilla");
+            System.out.println("5. Agregar Pesaje a Cosechador");
+            System.out.println("6. Pagar Pesaje a Cosechador");
+            System.out.println("7. Volver");
+            System.out.println("   Opción: ");
+            while (opcion > 7 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+            }
+            switch (opcion) {
+                case 1:
+                    creaPlanDeCosecha();
+                    break;
+                case 2:
+                    cambiaEstadoPlan();
+                    break;
+                case 3:
+                    agregaCuadrillaAPlan();
+                    break;
+                case 4:
+                    asignaCosechadoresAPlan();
+                    break;
+                case 5:
+                    agregaPesaje();
+                    break;
+                case 6:
+                    agregaPagoPesajes();
+                    break;
+                case 7:
+                    menu();
+                    break;
+            }
+        }while (opcion!=7);
+    }
+    private void menuListados(){
+        int opcion = 0;
+        do {
+            System.out.println("\n>>> SUBMENU Listados <<<\n");
+            System.out.println("1. Listado de Propietarios");
+            System.out.println("2. Listado de Supervisores");
+            System.out.println("3. Listado de Cosechadores");
+            System.out.println("4. Listado de Cultivos");
+            System.out.println("5. Listado de Huertos");
+            System.out.println("6. Listado de Planes de Cosecha");
+            System.out.println("7. Listado Pesajes");
+            System.out.println("8. Listado Pesajes de un Cosechador");
+            System.out.println("9. Listado de Pagos");
+            System.out.println("10. Volver");
+            System.out.println("   Opción: ");
+            while (opcion > 7 || opcion < 1) {
+                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+                opcion = sc.nextInt();
+            }
+            switch (opcion) {
+                case 1:
+                    //pendiente
+                    break;
+                case 2:
+                    //pendiente
+                    break;
+                case 3:
+                    //pendiente
+                    break;
+                case 4:
+                    //pendiente
+                    break;
+                case 5:
+                    //pendiente
+                    break;
+                case 6:
+                    //pendiente
+                    break;
+                case 7:
+                    //pendiente
+                    break;
+                case 8:
+                    //pendiente
+                    break;
+                case 9:
+                    //pendiente
+                    break;
+                case 10:
+                    menu();
+                    break;
+            }
+        }while (opcion!=10);
+
+    }
+
+
+
+    private void creaPersona() {
+        System.out.println("Creando una persona...");
+        System.out.println("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
         int opcion = sc.nextInt();
-        System.out.println("utilidades.Rut: ");
+        System.out.println("Rut: ");
         Rut rut = new Rut(sc.next());
         System.out.println("Nombre: ");
         String nombre = sc.next();
@@ -93,7 +212,6 @@ public class GestionHuertosUI {
         String email = sc.next();
         System.out.println("Direccion: ");
         String direccion = sc.next();
-
         switch (opcion) {
             case 1:
                 try {
@@ -411,6 +529,4 @@ public class GestionHuertosUI {
         }
 
     }
-
-}
 
