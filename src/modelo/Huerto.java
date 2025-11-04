@@ -55,7 +55,7 @@ public class Huerto {
         }
         cuarteles.add(new Cuartel(id,superficie,cultivo, this));
     }
-    public Cuartel getCuartel(int id){
+    public <> getCuartelById(int id){
         for(Cuartel c : cuarteles){
             if(c.getId() == id){
                 return c;
@@ -70,7 +70,7 @@ public class Huerto {
     public void setEstadoCuartel(int id, EstadoFenologico estado)throws GestionHuertosException{
         Cuartel c = findCuartelById(id).orElseThrow(()-> new GestionHuertosException("No se encuentra cuartel con este id en este huerto"));
 
-        if (c.setEstado(estado)== false){
+        if (!c.setEstado(estado)){
             throw new GestionHuertosException("Estado fenealogico no posible");
         }
     }

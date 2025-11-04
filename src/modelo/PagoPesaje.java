@@ -2,13 +2,14 @@ package modelo;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PagoPesaje {
     private int id;
     private LocalDate fecha;
-    private ArrayList<Pesaje> pesajes = new ArrayList<>();
+    private List<Pesaje> pesajes = new ArrayList<>();
 
-    public PagoPesaje(int id, LocalDate fecha,  ArrayList<Pesaje> pesaje) {
+    public PagoPesaje(int id, LocalDate fecha,  List<Pesaje> pesaje) {
         this.id = id;
         this.fecha = fecha;
         this.pesajes = pesaje;

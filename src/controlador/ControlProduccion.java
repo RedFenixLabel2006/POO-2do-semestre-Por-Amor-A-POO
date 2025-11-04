@@ -1,7 +1,9 @@
 package controlador;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import utilidades.GestionHuertosException;
@@ -143,7 +145,13 @@ public class ControlProduccion {
         if (p.getCuartel().getEstado() != EstadoFenologico.COSECHA){
             throw new GestionHuertosException("Cuartel no se encuentra en estado fenologico cosecha");
         }
-        Cuadrilla cl = c.getAsignacion(idCuadr,idPlan).orElseThrow(()-> new GestionHuertosException("Cosechador no asignado a la cuadrilla indicada"));
+        //al encontrar cosechadorasignado valida entonces q es ese plan y esa cuadrilla
+        CosechadorAsignado cs = c.getAsignacion(idCuadr,idPlan).orElseThrow(()-> new GestionHuertosException("Cosechador no asignado a la cuadrilla indicada, en el plan indicado"));
+        if ((!LocalDate.now().isAfter(cs.getHasta())) && (!LocalDate.now().isBefore(cs.getDesde()))){
+            pesos.add(new Pesaje(id, (double)cantKG, calidad, LocalDateTime.now(),cs ));
+        } else {
+            throw new GestionHuertosException("Fecha actual fuera de asignacion del cosechador");
+        }
 
     }
     public double addPagoPesaje(int id , Rut rutCosechador)throws GestionHuertosException{
@@ -151,7 +159,28 @@ public class ControlProduccion {
             throw new GestionHuertosException("Ya existe un pago de pesaje con este id");
         }
         Cosechador c = findCosechadorByRut(rutCosechador).orElseThrow(() -> new GestionHuertosException("No existe un cosechador con el rut indicado"));
-        return 0;
+        CosechadorAsignado[] asignaciones = c.getAsignaciones();
+        if (asignaciones.length == 0){
+            return 0;
+        }
+        List<Pesaje> pesajes = new ArrayList<>();
+        for (CosechadorAsignado cS : asignaciones ){
+            Pesaje[] pesajecS = cS.getPesajes();
+            for (Pesaje p : pesajecS ){
+                pesajes.add(p);
+            }
+        }
+        if (pesajes.size() == 0){
+            return 0;
+        }
+        PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
+        pesosPago.add(pP);
+        double monto = 0;
+        for (Pesaje p : pesajes ){
+            p.setPago(pP);
+            monto = p.getMonto();
+        }
+        return monto;
     }
     public String[] listCultivos() {
         if (cultivos.isEmpty()) return new String[0];
@@ -237,23 +266,38 @@ public class ControlProduccion {
         String[] datos = new String[pesos.size()];
         for (int i = 0; i < pesos.size(); i++) {
             Pesaje p = pesos.get(i);
-            datos[i] = p.getId() + ";" + p.getFechaHora() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + p.getMonto() + ";" + (p.getPagoPesaje().getFecha() != null ? p.getPagoPesaje().getFecha() : "Impago");
+            datos[i] = p.getId() + ";" + p.getFechaHora() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + p.getMonto() + ";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
         }
         return datos;
     }
 
     public String[] listPesajesCosechador(Rut rut)throws GestionHuertosException{
-        Cosechador c = findCosechadorByRut(rut).orElseThrow(() ->new GestionHuertosException("Rut invalido"));
-
-        return null;
+        Cosechador c = findCosechadorByRut(rut).orElseThrow(() ->new GestionHuertosException("No existe cosechador con este Rut"));
+        CosechadorAsignado[] cAsignaciones = c.getAsignaciones();
+        if (cAsignaciones.length == 0) { throw new GestionHuertosException("Cosechador no posee alguna asignacion a una cuadrilla"); }
+        //al no ser todos los pesajes no puedo usar pesajes.size dado que entonces tendre varias posiciones null
+        List<Pesaje> pesajes = new ArrayList<>();
+        for (CosechadorAsignado cAsignado : cAsignaciones) {
+            pesajes.addAll(Arrays.asList(cAsignado.getPesajes()));
+        }
+        String[] datos= new String[pesajes.size()];
+        for (int i = 0; i < pesajes.size(); i++) {
+            Pesaje p = pesajes.get(i);
+            datos[i] = p.getId()+";"+p.getFechaHora() + ";"+ p.getCalidad()+ ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + p.getMonto() +";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
+        }
+        return datos;
     }
 
     public String[] listPagosPesajes(){
+        if (pesosPago.size() == 0){
+            return new String[0];
+        }
         String[] datos = new String[pesosPago.size()];
         for (int i = 0; i<pesosPago.size(); i++){
             PagoPesaje p = pesosPago.get(i);
-            Pesaje[] ps = p.getPesajes();
-            datos[i] = p.getId() + ";" + p.getFecha() + ";" + p.getMonto() + ";" + p.getPesajes() + ";" + ps[0].getCosechadorAsignado().getCosechador().getRut();
+            String rut = String.valueOf(p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut());
+
+            datos[i] = p.getId() + ";" + p.getFecha() + ";" + p.getMonto() + ";" + p.getPesajes().length + ";" + rut;
         }
         return datos;
     }

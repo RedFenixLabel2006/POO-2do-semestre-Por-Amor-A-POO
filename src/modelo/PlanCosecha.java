@@ -80,7 +80,7 @@ public class PlanCosecha {
     }
 
     public double getCumplimientoMeta(){
-        double kilosPesados;
+        double kilostotales = 0;
         for (Cuadrilla cuad : cuadrillas) {
             kilostotales += cuad.getKilosPesados();
         }

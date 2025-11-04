@@ -1,5 +1,7 @@
 package modelo;
 
+import utilidades.GestionHuertosException;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -49,26 +51,59 @@ public class CosechadorAsignado {
     }
 
     public double getCumplimientoMeta(){
-
+        double total = 0;
+        for (Pesaje p : pesajes){
+            total += p.getCantidadKg();
+        }
+        return (total*100)/meta;
     }
 
     public int getNroPesajesImpagos(){
-
+        int impago=0;
+        for(Pesaje p : pesajes){
+            if (!p.isPagado()){
+                impago++;
+            }
+        }
+        return impago;
     }
 
     public double getMontoPesajesImpagos(){
-
+        double total = 0;
+        for (Pesaje  p : pesajes){
+            if (!p.isPagado()){
+                total += p.getMonto();
+            }
+        }
+        return total;
     }
 
     public int getNroPesajesPagos(){
-
+        int pagos = 0;
+        for (Pesaje p : pesajes){
+            if (p.isPagado()){
+                pagos++;
+            }
+        }
+        return pagos;
     }
 
     public double getMontoPesajesPagos(){
-
+        double monto=0;
+        for (Pesaje p: pesajes){
+            if (p.isPagado()){
+                monto += p.getMonto();
+            }
+        }
+        return monto;
     }
-    public void addPesajes(){
-
+    public void addPesajes(Pesaje p)throws GestionHuertosException {
+        for (Pesaje ps : pesajes){
+            if (ps.getId() == p.getId()){
+                throw new GestionHuertosException("Ya existe un pesaje con este ID");
+            }
+        }
+        pesajes.add(p);
     }
 
     public Pesaje[] getPesajes(){
