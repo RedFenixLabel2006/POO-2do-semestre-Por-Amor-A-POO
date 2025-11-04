@@ -4,6 +4,8 @@ import utilidades.EstadoFenologico;
 
 import java.util.ArrayList;
 
+import static utilidades.EstadoFenologico.POSTCOSECHA;
+
 public class Cuartel {
     private int id;
     private float superficie;
@@ -48,9 +50,21 @@ public class Cuartel {
 
 
 
-    // Setters
-    public void setEstado(EstadoFenologico estadoFenologico) {
-        this.estadoFenologico = estadoFenologico;
+    public boolean setEstado(EstadoFenologico estadoFenologico) {
+
+        int ordinalOriginal = this.estadoFenologico.ordinal();
+        int ordinalsiguente = estadoFenologico.ordinal();
+
+        if (ordinalOriginal < ordinalsiguente){
+            this.estadoFenologico = estadoFenologico;
+            return true;
+        }
+        if (this.estadoFenologico == EstadoFenologico.POSTCOSECHA && estadoFenologico == EstadoFenologico.REPOSO_INVERNAL) {
+            this.estadoFenologico = estadoFenologico;
+            return true;
+        }
+
+        return false;
     }
 
     public void addPlanCosecha(PlanCosecha plan) {

@@ -25,6 +25,7 @@ public class Rut {
         Rut r = new Rut(numeroLong, dv);
         return r;
     }
+    @Override
     public String toString(){
         return  numero + "-" + dv;
     }
