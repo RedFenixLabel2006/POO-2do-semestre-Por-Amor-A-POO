@@ -55,13 +55,13 @@ public class Huerto {
         }
         cuarteles.add(new Cuartel(id,superficie,cultivo, this));
     }
-    public <> getCuartelById(int id){
+    public Optional<Cuartel> getCuartelById(int id){
         for(Cuartel c : cuarteles){
             if(c.getId() == id){
-                return c;
+                return Optional.of(c);
             }
         }
-        return null;
+        return Optional.empty();
     }
     public Cuartel[] getCuarteles(){
         return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
