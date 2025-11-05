@@ -4,6 +4,7 @@ import controlador.ControlProduccion;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import utilidades.*;
@@ -59,7 +60,7 @@ public class GestionHuertosUI {
                     break;
             }
         } while (true);
-    }//completo
+    }//COMPLETADO
 
     private void menuHuertos() throws GestionHuertosException {
         int opcion;
@@ -98,7 +99,7 @@ public class GestionHuertosUI {
 
             }
         } while (opcion != 5);
-    }//completo
+    }//COMPLETADO
 
     private void menuPlanesCosecha() throws GestionHuertosException {
         int opcion;
@@ -144,7 +145,7 @@ public class GestionHuertosUI {
 
             }
         } while (opcion!= 5);
-    }//completo
+    }//COMPLETADO
 
     private void menuListados() throws GestionHuertosException {
         int opcion = 0;
@@ -200,58 +201,77 @@ public class GestionHuertosUI {
                     break;
             }
         }while (opcion !=10);
-    }//completo
+    }//COMPLETADO
 
-    private void creaPersona() throws GestionHuertosException{
+    private void creaPersona() {
        try{
-               System.out.println("Creando una persona . . .");
-               System.out.print("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
-               int opcion = sc.nextInt();
-               System.out.print("Rut: ");
-               Rut rut = new Rut(sc.next());
-               System.out.print("Nombre: ");
-               String nombre = sc.next();
-               System.out.print("Email: ");
-               String email = sc.next();
-               System.out.print("Direccion: ");
-               String direccion = sc.next();
+           System.out.println("Creando una persona . . .");
+           System.out.print("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
+           int opcion = sc.nextInt();
 
-               switch (opcion) {
+               if (opcion < 1 || opcion > 3) {
+                   System.out.println("Error: Rol inválido. Debe ser 1, 2 o 3.");
+                   return;
+               }
+           System.out.print("Rut: ");
+           Rut rut = Rut.of(sc.nextLine());
+           System.out.print("Nombre: ");
+           String nombre = sc.nextLine();
+               if (nombre.isBlank()) {
+                   System.out.println("Error: El nombre no puede estar vacío.");
+                   return;
+               }
+           System.out.print("Email: ");
+           String email = sc.nextLine();
+
+               if (email.isBlank()) {
+                   System.out.println("Error: El email no puede estar vacío.");
+                   return;
+               }
+           System.out.print("Direccion: ");
+           String direccion = sc.nextLine();
+           if (direccion.isBlank()) {
+               System.out.println("Error: La dirección no puede estar vacía.");
+               return;
+           }
+
+           switch (opcion) {
                    case 1:
-                       try {
-                           System.out.print("Direccion Comercial: ");
-                           String direcCome = sc.next();
-                           ControlProduccion.createPropietario(rut, nombre, email, direccion, direcCome);
-                           System.out.println("\nPropietario creado exitosamente");
-                       }catch (GestionHuertosException e){
-                           System.out.println(e.getMessage());
-                       }
+                       System.out.print("Direccion Comercial: ");
+                       String direcCome = sc.nextLine();
+
+                           if (direcCome.isBlank()) {
+                               System.out.println("Error: La dirección comercial no puede estar vacía.");
+                               return;
+                           }
+                       ControlProduccion.createPropietario(rut, nombre, email, direccion, direcCome);
+                       System.out.println("\nPropietario creado exitosamente");
                        break;
                    case 2:
-                       try{
-                           System.out.print("Profesion: ");
-                           String prof = sc.next();
-                           ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof);
-                           System.out.println("\nSupervisor creado exitosamente");
-                       }catch(GestionHuertosException e){
-                           System.out.println(e.getMessage());
-                       }
+                       System.out.print("Profesion: ");
+                       String prof = sc.nextLine();
 
-                       break;
+                           if (prof.isBlank()) {
+                               System.out.println("Error: La profesión no puede estar vacía.");
+                               return;
+                           }
+                       ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof);
+                       System.out.println("\nSupervisor creado exitosamente");
+                      break;
                    case 3:
-                       try{
-                           System.out.print("Fecha nacimiento (dd/mm/aaaa): )");
-                           DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                           LocalDate nacimiento = LocalDate.parse(sc.next(), formato);
-                           ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento);
-                           System.out.println("\nCosechador creado exitosamente");
-                       }catch (GestionHuertosException e){
-                           System.out.println(e.getMessage());
-                       }
+                       System.out.print("Fecha nacimiento (dd/mm/aaaa): )");
+                       DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                       LocalDate nacimiento = LocalDate.parse(sc.next(), formato);
+                       ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento);
+                       System.out.println("\nCosechador creado exitosamente");
                        break;
                }
        }catch (InputMismatchException e){
            System.out.println("Error: Entrada inválida en uno o más datos de entrada");
+       }catch( DateTimeParseException e){
+           System.out.println("Error: Formato de la fecha no valido");
+       }catch (GestionHuertosException e){
+           System.out.println(e.getMessage());
        }
 
     }//COMPLETADO
@@ -261,12 +281,28 @@ public class GestionHuertosUI {
             System.out.println("Creando un Cultivo . . .");
             System.out.print("Identificacion: ");
             int identificacion = sc.nextInt();
+            if(identificacion < 0) {
+                System.out.println("Error: La identificacion no puede ser negativa");
+                return;
+            }
             System.out.print("Especie: ");
             String especie = sc.next();
+            if(especie.isBlank()) {
+                System.out.println("Error: La especie no ouede estar vacia");
+                return;
+            }
             System.out.print("Variedad: ");
             String variedad = sc.next();
+            if(variedad.isBlank()) {
+                System.out.println("Error: La variedad no puede estar vacia");
+                return;
+            }
             System.out.print("Rendimiento: ");
             float rendimiento = sc.nextFloat();
+            if(rendimiento < 0){
+                System.out.println("Error: El rendimiento no puede ser negativo");
+                return;
+            }
 
             ControlProduccion.createCultivo(identificacion, especie, variedad, rendimiento);
             System.out.println("Cultivo creado exitosamente");
@@ -283,12 +319,24 @@ public class GestionHuertosUI {
            System.out.println("Creando un huerto ...");
            System.out.print("Nombre: ");
            String nombre = sc.next();
+           if (nombre.isBlank()) {
+               System.out.println("Error: El nombre no puede ser vacio");
+               return;
+           }
            System.out.print("Superficie: ");
            float superficie = sc.nextFloat();
+           if(superficie < 0){
+               System.out.println("Error: La superficie no puede ser negativo");
+               return;
+           }
            System.out.print("Ubicacion: ");
            String ubicacion = sc.next();
+           if(ubicacion.isBlank()){
+               System.out.println("Error: La ubicacion no puede ser vacio");
+               return;
+           }
            System.out.print("Rut propietario: ");
-           Rut rutPropietario = new Rut(sc.next());
+           Rut rutPropietario = Rut.of(sc.nextLine());
 
            ControlProduccion.createHuerto(nombre, superficie, ubicacion, rutPropietario);
            System.out.println("Huerto creado exitosamente \n");
@@ -305,17 +353,35 @@ public class GestionHuertosUI {
           System.out.println("Agregando cuarteles un huerto...");
           System.out.print("Nombre del Huerto: ");
           String nombre = sc.next();
+          if(nombre.isBlank()){
+              System.out.println("Error: El nombre no  puede ser vacio");
+              return;
+          }
           System.out.print("Nro. de cuarteles: ");
           int nroCuarteles = sc.nextInt();
-
+          if(nroCuarteles < 0){
+              System.out.println("Error: El Nro. de cuarteles no puede ser negativo");
+              return;
+          }
           for (int i = 0; i < nroCuarteles; i++) {
               System.out.print("\nId cuartel: ");
               int idCuartel = sc.nextInt();
+              if(idCuartel < 0){
+                  System.out.println("Error: El id Cuartel no puede ser negativo");
+                  return;
+              }
               System.out.print("Superficie cuartel: ");
               float superficieCuartel = sc.nextFloat();
+              if(superficieCuartel < 0){
+                  System.out.println("Error: La superficie del cuartel no puede ser negativo");
+                  return;
+              }
               System.out.print("Id cultivo del cuartel: ");
               int idCultivo = sc.nextInt();
-
+              if(idCultivo < 0){
+                  System.out.println("Error: El id cultivo del cuartel no puede ser negativo");
+                  return;
+              }
               try {
                   ControlProduccion.addCuartelToHuerto(nombre, idCuartel, superficieCuartel, idCultivo);
                   System.out.println("Cuartel agregado exitosamente al huerto.");
@@ -326,61 +392,168 @@ public class GestionHuertosUI {
       }catch (InputMismatchException e){
           System.out.println("Error: Entrada inválida en uno o más datos de entrada");
       }
-    }
+    }//en proceso
 
-    private void cambiaEstadoCuartel() {}
-
-    private void creaPlanDeCosecha() {
+    private void cambiaEstadoCuartel() {
         try{
-
-            System.out.println("Creando un plan de cosecha . . .");
-            System.out.println("Id del plan: ");
-            int idPlan = sc.nextInt();
-            System.out.println("Nombre del plan: ");
-            String nombrePlan = sc.nextLine();
-            sc.next();
-            System.out.println("Fecha de inicio (dd/MM/yyyy): ");
-            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
-            System.out.println("Fecha de termino (dd/MM/yyyy): ");
-            LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
-            System.out.println("Meta (Kilos): ");
-            double metaKilos = sc.nextDouble();
-            System.out.println("Precio base por kilo: ");
-            float precioBasePorKilo = sc.nextFloat();
-            System.out.println("Nombre huerto");
-            String nombreHuerto = sc.next();
-            System.out.println("Id cuartel");
-            int cuartel = sc.nextInt();
-            ControlProduccion.createPlanCosecha(idPlan, nombrePlan, fechaInicio, fechaTermino, metaKilos, precioBasePorKilo, nombreHuerto, cuartel);
-
-            try{
-                System.out.println("Plan de cosecha creado exitosamente");
-                System.out.println("Nro. de cuadrillas: ");
-                int cuadrillas = sc.nextInt();
-                for (int i = 0; i < cuadrillas; i++) {
-                    System.out.println("Id cuadrilla: ");
-                    int idCuadrilla = sc.nextInt();
-                    System.out.println("Nombre cuadrilla: ");
-                    String nombreCuadrilla = sc.next();
-                    System.out.println("utilidades.Rut supervisor: ");
-                    Rut rut = new Rut(sc.next());
-                    ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut);
-                }
-            }catch (GestionHuertosException i){
-                System.out.println(i.getMessage());
+            System.out.println("Cambiando estado de un cuartel...");
+            System.out.print("Id cuartel: ");
+            int idCuartel = sc.nextInt();
+            if(idCuartel < 0){
+                System.out.println("Error: El id Cuartel no puede ser negativo");
+                return;
             }
-            System.out.println("modelo.Cuadrilla agregada exitosamente al plan de cosecha");
+            System.out.print("Nombre del huerto: ");
+            String nombreHuerto = sc.next();
+            if(nombreHuerto.isBlank()){
+                System.out.println("Error el nombre del Huerto no puede ser vacio");
+                return;
+            }
+            System.out.println("Nuevo Estado de Cuartel: [1=Reposo invernal, 2=Floracion, 3=Cuaja, 4=Fructificacion, 5=Maduracion, 6=Cosecha, 7=Postcosecha] ");
+            String estado = sc.next().toUpperCase();
+            if(estado.isBlank()){
+                System.out.println("Error: El estado no puede estar vacio");
+                return;
+            }else{
+                EstadoFenologico.valueOf(estado);
+            }
+
+            ControlProduccion.changeEstadoCuartel(nombreHuerto, idCuartel, estado);
+            System.out.println("Estado del cuartel cambiado exitosamente");
+        }catch (InputMismatchException e){
+            System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
             System.out.println(e.getMessage());
         }
 
-    }
+    }//en proceso
 
-    private void cambiaEstadoPlan() {}
+    private void creaPlanDeCosecha() {
+        try{
+            System.out.println("Creando un plan de cosecha . . .");
+            System.out.println("Id del plan: ");
+            int idPlan = sc.nextInt();
+            if(idPlan < 0){
+                System.out.println("Error: El id del plan no puede ser negativo");
+                return;
+            }
+            System.out.println("Nombre del plan: ");
+            String nombrePlan = sc.nextLine();
+            sc.next();
+            if(nombrePlan.isBlank()){
+                System.out.println("Error: El nombre del plan no puede ser vacio");
+                return;
+            }
+            System.out.println("Fecha de inicio (dd/MM/yyyy): ");
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
 
-    private void agregaCuadrillasAPlan() {}
+            System.out.println("Fecha de termino (dd/MM/yyyy): ");
+            LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
 
+            System.out.println("Meta (Kilos): ");
+            double metaKilos = sc.nextDouble();
+            if(metaKilos < 0){
+                System.out.println("La meta no puede ser negativa");
+                return;
+            }
+            System.out.println("Precio base por kilo: ");
+            float precioBasePorKilo = sc.nextFloat();
+            if(precioBasePorKilo < 0){
+                System.out.println("El precio no puede ser negativa");
+            }
+            System.out.println("Nombre huerto");
+            String nombreHuerto = sc.next();
+            if(nombreHuerto.isBlank()){
+                System.out.println("Error: El nombre huerto no puede ser vacio");
+            }
+            System.out.println("Id cuartel");
+            int cuartel = sc.nextInt();
+            if(cuartel < 0){
+                System.out.println("Error: El id cuartel no puede ser negativa");
+            }
+
+            ControlProduccion.createPlanCosecha(idPlan, nombrePlan, fechaInicio, fechaTermino, metaKilos, precioBasePorKilo, nombreHuerto, cuartel);
+            System.out.println("Plan de cosecha creado exitosamente");
+
+        }catch (InputMismatchException e){
+            System.out.println("Error: En una o mas datos de entrada");
+        }catch (DateTimeParseException e){
+            System.out.println("Error: Fecha de inicio (dd/MM/yyyy): ");
+        }catch (GestionHuertosException e){
+            System.out.println(e.getMessage());
+        }
+    }//en proceso
+
+    private void cambiaEstadoPlan() {
+        try{
+            System.out.println("Cambiando el estado de un plan...");
+            System.out.print("Id Plan: ");
+            int idPlan = sc.nextInt();
+            if(idPlan < 0){
+                System.out.println("Error: El id del plan no puede ser negativo");
+                return;
+            }
+            System.out.println("Nuevo Estado del plan: ");
+            String estadoPlan = sc.next().toUpperCase();
+            if(estadoPlan.isBlank()){
+                System.out.println("Error: El estado no puede ser vacio");
+                return;
+            }else{
+                EstadoFenologico.valueOf(estadoPlan);
+            }
+            ControlProduccion.changeEstadoPlan(idPlan, estadoPlan);
+            System.out.println("Estado del cuartel cambiado exitosamente");
+
+        }catch (InputMismatchException e){
+            System.out.println("Error: En una o mas datos de entrada");
+        }catch(GestionHuertosException e){
+            System.out.println(e.getMessage());
+        }
+    }//en proceso
+
+    private void agregaCuadrillasAPlan() {
+        try{
+            System.out.println("Agregando un cuadrillas a un plan de cosecha...");
+            System.out.print("Id del plan: ");
+            int idPlan = sc.nextInt();
+            if(idPlan < 0){
+                System.out.println("Error: El id del plan no puede ser negativa");
+                return;
+            }
+            System.out.print("Nro. de cuadrillas: ");
+            int cuadrillas = sc.nextInt();
+            if(cuadrillas < 0){
+                System.out.println("Error: El Nro. de cuadrillas no puede ser negativa");
+                return;
+            }
+            for (int i = 0; i < cuadrillas; i++) {
+                System.out.println("Id cuadrilla: ");
+                int idCuadrilla = sc.nextInt();
+                if(idCuadrilla < 0){
+                    System.out.println("Error: El idCuadrilla no puede ser negativa");
+                    return;
+                }
+                System.out.println("Nombre cuadrilla: ");
+                String nombreCuadrilla = sc.next();
+                if(nombreCuadrilla.isBlank()){
+                    System.out.println("Error:  El nombre cuadrilla no puede ser vacio");
+                    return;
+                }
+                System.out.println("Rut supervisor: ");
+                Rut rut = Rut.of(sc.nextLine());
+
+                ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut);
+                System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
+            }
+        }catch (InputMismatchException e){
+            System.out.println("Error: En una o mas datos de entrada");
+        }catch (GestionHuertosException e){
+            System.out.println(e.getMessage());
+        }
+
+    }//en proceso
+    
     private void asignaCosechadoresAPlan() {
         System.out.println("Indique Id del plan a asignar: ");
         int idPlan = sc.nextInt();
@@ -397,13 +570,18 @@ public class GestionHuertosUI {
                 LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next(),formato);
                 System.out.println("Meta (Kilos): ");
                 Double metaKilos = sc.nextDouble();
-                System.out.println("utilidades.Rut cosechador: ");
-                Rut rut = new Rut(sc.next());
+                System.out.println("Rut cosechador: ");
+                Rut rut = Rut.of(sc.nextLine());
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
+                System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
+            }catch (InputMismatchException e){
+                System.out.println("Error: En una o mas datos de entrada");
+            }catch (DateTimeParseException e){
+                System.out.println("Error: Fecha de asignacion (dd/mm/yyyy): ");
             }catch (GestionHuertosException e){
                 System.out.println(e.getMessage());
             }
-            System.out.println("modelo.Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
+
         }
     }
 
