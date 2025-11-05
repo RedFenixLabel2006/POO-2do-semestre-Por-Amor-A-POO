@@ -337,8 +337,26 @@ public class ControladorProduccion {
                             createSupervisor(Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4] );
                         }
                         break;
+                    case "createCultivo":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            createCultivo(Integer.parseInt(datos[0]),datos[1], datos[2], Float.parseFloat(datos[3]));
+                        }
+                        break;
+                    case "createHuerto":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            createHuerto(datos[0], Float.parseFloat(datos[1]),datos[2],Rut.of(datos[3]));
+                        }
+                        break;
+                    case "addCuartelToHuerto":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            addCuartelToHuerto(datos[0],Integer.parseInt(datos[1]),Float.parseFloat(datos[2]),Integer.parseInt(datos[3]));
+                        }
+                        break;
                     default:
-                        System.out.println("No existe este caso aun");
+                        System.out.println("No existe este metodo");
                 }
             }
 
