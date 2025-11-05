@@ -1,19 +1,18 @@
 package controlador;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
-
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import utilidades.GestionHuertosException;
 
 import modelo.*;
 import utilidades.*;
 
 
-public class ControladorProduccion {
+public class ControlProduccion {
 
     private ArrayList<Cultivo> cultivos = new ArrayList<>();
     private ArrayList<Huerto> huertos = new ArrayList<>();
@@ -22,14 +21,8 @@ public class ControladorProduccion {
     private ArrayList<Pesaje> pesos = new ArrayList<>();
     private ArrayList<PagoPesaje> pesosPago = new ArrayList<>();
 
-    private static ControladorProduccion instancia;
 
-    public static ControladorProduccion getInstancia() {
-        if (instancia == null) {
-            instancia = new ControladorProduccion();
-        }
-        return instancia;
-    }
+
 
     public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
 
@@ -155,9 +148,7 @@ public class ControladorProduccion {
         //al encontrar cosechadorasignado valida entonces q es ese plan y esa cuadrilla
         CosechadorAsignado cs = c.getAsignacion(idCuadr,idPlan).orElseThrow(()-> new GestionHuertosException("Cosechador no asignado a la cuadrilla indicada, en el plan indicado"));
         if ((!LocalDate.now().isAfter(cs.getHasta())) && (!LocalDate.now().isBefore(cs.getDesde()))){
-            Pesaje pesaje = new Pesaje(id, (double)cantKG,calidad,LocalDateTime.now(),cs);
-            pesos.add(pesaje);
-            cs.addPesajes(pesaje);
+            pesos.add(new Pesaje(id, (double)cantKG, calidad, LocalDateTime.now(),cs ));
         } else {
             throw new GestionHuertosException("Fecha actual fuera de asignacion del cosechador");
         }
@@ -304,64 +295,15 @@ public class ControladorProduccion {
         String[] datos = new String[pesosPago.size()];
         for (int i = 0; i<pesosPago.size(); i++){
             PagoPesaje p = pesosPago.get(i);
-            Rut rut = (p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut());
+            String rut = String.valueOf(p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut());
 
             datos[i] = p.getId() + ";" + p.getFecha() + ";" + p.getMonto() + ";" + p.getPesajes().length + ";" + rut;
         }
         return datos;
     }
 
-    private void readDataFromTextFile() throws IOException, GestionHuertosException {
-        Scanner br = new Scanner(new FileReader("text"));
-        String linea = "";
-        while (br.hasNextLine()) {
-            linea = br.nextLine();
-            if (!linea.isEmpty() && linea.charAt(0) != '#'){
-                String[] opciones = linea.split(";");
+    private void readDataFromTextFile(){
 
-                switch (opciones[0]) {
-                    case "createPropietario":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            createPropietario(Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4]);
-                        }
-                        break;
-                    case "createCosechador":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            createCosechador(Rut.of(datos[0]),datos[1],datos[2],datos[3],LocalDate.parse(datos[4]));
-                        }
-                        break;
-                    case "createSupervisor":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            createSupervisor(Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4] );
-                        }
-                        break;
-                    case "createCultivo":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            createCultivo(Integer.parseInt(datos[0]),datos[1], datos[2], Float.parseFloat(datos[3]));
-                        }
-                        break;
-                    case "createHuerto":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            createHuerto(datos[0], Float.parseFloat(datos[1]),datos[2],Rut.of(datos[3]));
-                        }
-                        break;
-                    case "addCuartelToHuerto":
-                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
-                            String[] datos = br.nextLine().split(";");
-                            addCuartelToHuerto(datos[0],Integer.parseInt(datos[1]),Float.parseFloat(datos[2]),Integer.parseInt(datos[3]));
-                        }
-                        break;
-                    default:
-                        System.out.println("No existe este metodo");
-                }
-            }
-
-        }
     }
 
 
