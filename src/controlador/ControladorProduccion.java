@@ -2,7 +2,6 @@ package controlador;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.FilterReader;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,7 +15,7 @@ import modelo.*;
 import utilidades.*;
 
 
-public class ControlProduccion {
+public class ControladorProduccion {
 
     private ArrayList<Cultivo> cultivos = new ArrayList<>();
     private ArrayList<Huerto> huertos = new ArrayList<>();
@@ -25,11 +24,11 @@ public class ControlProduccion {
     private ArrayList<Pesaje> pesos = new ArrayList<>();
     private ArrayList<PagoPesaje> pesosPago = new ArrayList<>();
 
-    private static ControlProduccion instancia;
+    private static ControladorProduccion instancia;
 
-    public static ControlProduccion getInstancia() {
+    public static ControladorProduccion getInstancia() {
         if (instancia == null) {
-            instancia = new ControlProduccion();
+            instancia = new ControladorProduccion();
         }
         return instancia;
     }
@@ -312,7 +311,7 @@ public class ControlProduccion {
         return datos;
     }
 
-    private void readDataFromTextFile() throws IOException {
+    private void readDataFromTextFile() throws IOException, GestionHuertosException {
         BufferedReader br = new BufferedReader(new FileReader("text"));
         String linea = "";
         while ((linea = br.readLine()) != null) {
@@ -323,18 +322,23 @@ public class ControlProduccion {
                     case "createPropietario":
                         for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
                             String[] datos = br.readLine().split(";");
-                            createPropietario(new Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4]);
+                            createPropietario(Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4]);
                         }
+                        break;
                     case "createCosechador":
                         for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
                             String[] datos = br.readLine().split(";");
-                            createCosechador(datos[0],datos[1],datos[2],datos[3],LocalDate.parse(datos[4]));
+                            createCosechador(Rut.of(datos[0]),datos[1],datos[2],datos[3],LocalDate.parse(datos[4]));
                         }
+                        break;
                     case "createSupervisor":
                         for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
                             String[] datos = br.readLine().split(";");
-                            createSupervisor(datos[0],datos[1],datos[2],datos[3],datos[4] );
+                            createSupervisor(Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4] );
                         }
+                        break;
+                    default:
+                        System.out.println("No existe este caso aun");
                 }
             }
 
