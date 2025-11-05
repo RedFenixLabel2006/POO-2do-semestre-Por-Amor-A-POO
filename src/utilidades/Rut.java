@@ -8,10 +8,10 @@ public class Rut {
         this.numero = numero;
         this.dv = dv;
     }
-    public Rut of(String rutStr)throws GestionHuertosException {
+    public static Rut of(String rutStr)throws GestionHuertosException {
         char[] rutChars = rutStr.toCharArray();
         for(int i = 0; i < rutChars.length; i++){
-            if(!Character.isDigit(rutChars[i])){
+            if(!Character.isDigit(rutChars[i]) || rutChars[i] == '-'){
                 throw new GestionHuertosException("El rut entregado no es valido");
                 // ns si en el uml esta esta excepcion pero para guiarse
             }
