@@ -1,5 +1,9 @@
 package controlador;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FilterReader;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,8 +25,14 @@ public class ControlProduccion {
     private ArrayList<Pesaje> pesos = new ArrayList<>();
     private ArrayList<PagoPesaje> pesosPago = new ArrayList<>();
 
+    private static ControlProduccion instancia;
 
-
+    public static ControlProduccion getInstancia() {
+        if (instancia == null) {
+            instancia = new ControlProduccion();
+        }
+        return instancia;
+    }
 
     public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
 
@@ -302,8 +312,33 @@ public class ControlProduccion {
         return datos;
     }
 
-    private void readDataFromTextFile(){
+    private void readDataFromTextFile() throws IOException {
+        BufferedReader br = new BufferedReader(new FileReader("text"));
+        String linea = "";
+        while ((linea = br.readLine()) != null) {
+            if (!linea.isEmpty() && linea.charAt(0) != '#'){
+                String[] opciones = linea.split(";");
 
+                switch (opciones[0]) {
+                    case "createPropietario":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            createPropietario(new Rut.of(datos[0]),datos[1],datos[2],datos[3],datos[4]);
+                        }
+                    case "createCosechador":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            createCosechador(datos[0],datos[1],datos[2],datos[3],LocalDate.parse(datos[4]));
+                        }
+                    case "createSupervisor":
+                        for (int i = 0; i < Integer.parseInt(opciones[1]); i++){
+                            String[] datos = br.readLine().split(";");
+                            createSupervisor(datos[0],datos[1],datos[2],datos[3],datos[4] );
+                        }
+                }
+            }
+
+        }
     }
 
 
