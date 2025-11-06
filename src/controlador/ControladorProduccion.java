@@ -234,10 +234,14 @@ public class ControladorProduccion {
         for ( Persona persona : personas) {
             if (persona instanceof Supervisor){
                 Supervisor s = (Supervisor) persona;
-                if (s.getCuadrilla() != null) {
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + s.getCuadrilla().getNombre());
-                } else {
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + "N/A");
+                if (s.getCuadrilla() != null){
+                    int x = 0;
+                    for (CosechadorAsignado cS : s.getCuadrilla().getAsignaciones()){
+                        x += cS.getNroPesajesImpagos();
+                    }
+                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + s.getCuadrilla().getNombre() + ";"+s.getCuadrilla().getKilosPesados() + ";" + x);
+                }else {
+                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + "N/A" + ";"+ "0"+ ";" + "0");
                 }
             }
         }
@@ -247,12 +251,16 @@ public class ControladorProduccion {
 
     public String[] listCosechadores() {
         if (personas.isEmpty()) {return new String[0];}
-
         List<String> lista = new ArrayList<>();
         for ( Persona persona : personas) {
             if (persona instanceof Cosechador){
                 Cosechador c = (Cosechador) persona;
-                lista.add(c.getRut() + ";" + c.getNombre() + ";"  + c.getDireccion() + ";" + c.getEmail() + ";" + c.getFechaNacimiento() + ";"+ c.getCuadrillas().length);
+                double x=0,y = 0;
+                for (CosechadorAsignado cs : c.getAsignaciones()){
+                    x+= cs.getMontoPesajesImpagos();
+                    y+= cs.getMontoPesajesPagos();
+                }
+                lista.add(c.getRut() + ";" + c.getNombre() + ";"  + c.getDireccion() + ";" + c.getEmail() + ";" + c.getFechaNacimiento() + ";"+ c.getCuadrillas().length + ";" + x+ ";" + y);
             }
         }
 
@@ -264,7 +272,7 @@ public class ControladorProduccion {
         String[] arr = new String[planes.size()];
         for (int i = 0; i < planes.size(); i++) {
             PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length;
+            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length + ";" + p.getCumplimientoMeta();
         }
         return arr;
     }

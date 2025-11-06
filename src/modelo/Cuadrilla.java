@@ -51,7 +51,14 @@ public class Cuadrilla {
     }
 
     public double getKilosPesados(){
-        pendiente cosechdaor asignado
+        double kilosPesados = 0;
+        for (CosechadorAsignado cs: cosechadorAsignados){
+            Pesaje[] pesos = cs.getPesajes();
+            for (Pesaje p : pesos){
+                kilosPesados+= p.getCantidadKg();
+            }
+        }
+        return kilosPesados;
     }
 
     public CosechadorAsignado[] getAsignaciones(){
@@ -63,7 +70,7 @@ public class Cuadrilla {
     }
 
     public static void setMaximoCosechadores(int maximoCosechadores) {
-        this.maximoCosechadores = maximoCosechadores;
+        Cuadrilla.maximoCosechadores = maximoCosechadores;
     }
 
     private Optional<Cosechador> findCosechadorByRut(Rut rut){
