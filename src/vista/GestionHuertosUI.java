@@ -50,7 +50,7 @@ public class GestionHuertosUI {
                     break;
             }
         } while (true);
-    }//COMPLETADO
+    }
 
     private void menuHuertos() throws GestionHuertosException {
         int opcion;
@@ -89,7 +89,7 @@ public class GestionHuertosUI {
 
             }
         } while (opcion != 5);
-    }//COMPLETADO
+    }
 
     private void menuPlanesCosecha() throws GestionHuertosException {
         int opcion;
@@ -135,7 +135,7 @@ public class GestionHuertosUI {
 
             }
         } while (opcion!= 5);
-    }//COMPLETADO
+    }
 
     private void menuListados() throws GestionHuertosException {
         int opcion = 0;
@@ -191,60 +191,36 @@ public class GestionHuertosUI {
                     break;
             }
         }while (opcion !=10);
-    }//COMPLETADO
+    }
 
     private void creaPersona() {
        try{
            System.out.println("Creando una persona . . .");
            System.out.print("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
-           int opcion = sc.nextInt();
-
-               if (opcion < 1 || opcion > 3) {
-                   System.out.println("Error: Rol inválido. Debe ser 1, 2 o 3.");
-                   return;
-               }
-           System.out.print("Rut: ");
-           Rut rut = Rut.of(sc.nextLine());
-           System.out.print("Nombre: ");
-           String nombre = sc.nextLine();
-               if (nombre.isBlank()) {
-                   System.out.println("Error: El nombre no puede estar vacío.");
-                   return;
-               }
-           System.out.print("Email: ");
-           String email = sc.nextLine();
-
-               if (email.isBlank()) {
-                   System.out.println("Error: El email no puede estar vacío.");
-                   return;
-               }
-           System.out.print("Direccion: ");
-           String direccion = sc.nextLine();
-           if (direccion.isBlank()) {
-               System.out.println("Error: La dirección no puede estar vacía.");
-               return;
+           int opcion = leeIntNoNegativo();
+           while (opcion>3 || opcion <1){
+               System.out.println("Error: opcion fuera de rango, ingrese nuevo: ");
+               leeDoubleNoNegativo();
            }
+           System.out.print("Rut: ");
+           Rut rut = Rut.of(sc.nextLine());//falta validad
+           System.out.print("Nombre: ");
+           String nombre = leeStringNoVacio();
+           System.out.print("Email: ");
+           String email = leeStringNoVacio();
+           System.out.print("Direccion: ");
+           String direccion = leeStringNoVacio();
 
            switch (opcion) {
                    case 1:
                        System.out.print("Direccion Comercial: ");
-                       String direcCome = sc.nextLine();
-
-                           if (direcCome.isBlank()) {
-                               System.out.println("Error: La dirección comercial no puede estar vacía.");
-                               return;
-                           }
+                       String direcCome = leeStringNoVacio();
                        ControlProduccion.createPropietario(rut, nombre, email, direccion, direcCome);
                        System.out.println("\nPropietario creado exitosamente");
                        break;
                    case 2:
                        System.out.print("Profesion: ");
-                       String prof = sc.nextLine();
-
-                           if (prof.isBlank()) {
-                               System.out.println("Error: La profesión no puede estar vacía.");
-                               return;
-                           }
+                       String prof =  leeStringNoVacio();
                        ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof);
                        System.out.println("\nSupervisor creado exitosamente");
                       break;
@@ -264,35 +240,19 @@ public class GestionHuertosUI {
            System.out.println(e.getMessage());
        }
 
-    }//COMPLETADO
+    }
 
     private void creaCultivo() {
         try{
             System.out.println("Creando un Cultivo . . .");
             System.out.print("Identificacion: ");
-            int identificacion = sc.nextInt();
-            if(identificacion < 0) {
-                System.out.println("Error: La identificacion no puede ser negativa");
-                return;
-            }
+            int identificacion = leeIntNoNegativo();
             System.out.print("Especie: ");
-            String especie = sc.nextLine();
-            if(especie.isBlank()) {
-                System.out.println("Error: La especie no ouede estar vacia");
-                return;
-            }
+            String especie = leeStringNoVacio();
             System.out.print("Variedad: ");
-            String variedad = sc.nextLine();
-            if(variedad.isBlank()) {
-                System.out.println("Error: La variedad no puede estar vacia");
-                return;
-            }
+            String variedad = leeStringNoVacio();
             System.out.print("Rendimiento: ");
-            float rendimiento = sc.nextFloat();
-            if(rendimiento < 0){
-                System.out.println("Error: El rendimiento no puede ser negativo");
-                return;
-            }
+            float rendimiento =leeFloatNoNegativo();
 
             ControlProduccion.createCultivo(identificacion, especie, variedad, rendimiento);
             System.out.println("Cultivo creado exitosamente");
@@ -302,29 +262,17 @@ public class GestionHuertosUI {
         }catch (GestionHuertosException e){
             System.out.println(e.getMessage());
         }
-    }//COMPLETADO
+    }
 
     private void creaHuerto() {
        try{
            System.out.println("Creando un huerto ...");
            System.out.print("Nombre: ");
-           String nombre = sc.nextLine();
-           if (nombre.isBlank()) {
-               System.out.println("Error: El nombre no puede ser vacio");
-               return;
-           }
+           String nombre = leeStringNoVacio();
            System.out.print("Superficie: ");
-           float superficie = sc.nextFloat();
-           if(superficie < 0){
-               System.out.println("Error: La superficie no puede ser negativo");
-               return;
-           }
+           float superficie = leeFloatNoNegativo();
            System.out.print("Ubicacion: ");
-           String ubicacion = sc.nextLine();
-           if(ubicacion.isBlank()){
-               System.out.println("Error: La ubicacion no puede ser vacio");
-               return;
-           }
+           String ubicacion = leeStringNoVacio();
            System.out.print("Rut propietario: ");
            Rut rutPropietario = Rut.of(sc.nextLine());
 
@@ -336,42 +284,23 @@ public class GestionHuertosUI {
        } catch (GestionHuertosException e){
            System.out.println(e.getMessage());
        }
-    }//COMPLETADO
+    }
 
     private void agregaCuartelesAHuerto() {
       try{
           System.out.println("Agregando cuarteles un huerto...");
           System.out.print("Nombre del Huerto: ");
-          String nombre = sc.nextLine();
-          if(nombre.isBlank()){
-              System.out.println("Error: El nombre no  puede ser vacio");
-              return;
-          }
+          String nombre = leeStringNoVacio();
           System.out.print("Nro. de cuarteles: ");
-          int nroCuarteles = sc.nextInt();
-          if(nroCuarteles < 0){
-              System.out.println("Error: El Nro. de cuarteles no puede ser negativo");
-              return;
-          }
+          int nroCuarteles = leeIntNoNegativo();
+
           for (int i = 0; i < nroCuarteles; i++) {
               System.out.print("\nId cuartel: ");
-              int idCuartel = sc.nextInt();
-              if(idCuartel < 0){
-                  System.out.println("Error: El id Cuartel no puede ser negativo");
-                  return;
-              }
+              int idCuartel = leeIntNoNegativo();
               System.out.print("Superficie cuartel: ");
-              float superficieCuartel = sc.nextFloat();
-              if(superficieCuartel < 0){
-                  System.out.println("Error: La superficie del cuartel no puede ser negativo");
-                  return;
-              }
+              float superficieCuartel = leeFloatNoNegativo();
               System.out.print("Id cultivo del cuartel: ");
-              int idCultivo = sc.nextInt();
-              if(idCultivo < 0){
-                  System.out.println("Error: El id cultivo del cuartel no puede ser negativo");
-                  return;
-              }
+              int idCultivo = leeIntNoNegativo();
               try {
                   ControlProduccion.addCuartelToHuerto(nombre, idCuartel, superficieCuartel, idCultivo);
                   System.out.println("Cuartel agregado exitosamente al huerto.");
@@ -382,25 +311,17 @@ public class GestionHuertosUI {
       }catch (InputMismatchException e){
           System.out.println("Error: Entrada inválida en uno o más datos de entrada");
       }
-    }//en proceso
+    }
 
     private void cambiaEstadoCuartel() {
         try{
             System.out.println("Cambiando estado de un cuartel...");
             System.out.print("Id cuartel: ");
-            int idCuartel = sc.nextInt();
-            if(idCuartel < 0){
-                System.out.println("Error: El id Cuartel no puede ser negativo");
-                return;
-            }
+            int idCuartel = leeIntNoNegativo();
             System.out.print("Nombre del huerto: ");
-            String nombreHuerto = sc.nextLine();
-            if(nombreHuerto.isBlank()){
-                System.out.println("Error el nombre del Huerto no puede ser vacio");
-                return;
-            }
+            String nombreHuerto = leeStringNoVacio();
             System.out.println("Nuevo Estado de Cuartel: [1=Reposo invernal, 2=Floracion, 3=Cuaja, 4=Fructificacion, 5=Maduracion, 6=Cosecha, 7=Postcosecha] ");
-            EstadoFenologico estado = EstadoFenologico.valueOf(sc.next().toUpperCase());
+            EstadoFenologico estado = EstadoFenologico.values()[sc.nextInt()];
 
             ControlProduccion.changeEstadoCuartel(nombreHuerto, idCuartel, estado);
             System.out.println("Estado del cuartel cambiado exitosamente");
@@ -410,24 +331,16 @@ public class GestionHuertosUI {
             System.out.println(e.getMessage());
         }
 
-    }//en proceso
+    }
 
     private void creaPlanDeCosecha() {
         try{
             System.out.println("Creando un plan de cosecha . . .");
             System.out.print("Id del plan: ");
-            int idPlan = sc.nextInt();
-            if(idPlan < 0){
-                System.out.println("Error: El id del plan no puede ser negativo");
-                return;
-            }
+            int idPlan = leeIntNoNegativo();
             System.out.print("Nombre del plan: ");
-            String nombrePlan = sc.nextLine();
-            sc.next();
-            if(nombrePlan.isBlank()){
-                System.out.println("Error: El nombre del plan no puede ser vacio");
-                return;
-            }
+            String nombrePlan = leeStringNoVacio();
+
             System.out.print("Fecha de inicio (dd/mm/aaaa): ");
             DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
@@ -436,26 +349,13 @@ public class GestionHuertosUI {
             LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
 
             System.out.print("Meta (Kilos): ");
-            double metaKilos = sc.nextDouble();
-            if(metaKilos < 0){
-                System.out.println("La meta no puede ser negativa");
-                return;
-            }
+            double metaKilos = leeDoubleNoNegativo();
             System.out.print("Precio base por kilo: ");
-            float precioBasePorKilo = sc.nextFloat();
-            if(precioBasePorKilo < 0){
-                System.out.println("El precio no puede ser negativa");
-            }
+            float precioBasePorKilo = leeFloatNoNegativo();
             System.out.print("Nombre huerto: ");
-            String nombreHuerto = sc.nextLine();
-            if(nombreHuerto.isBlank()){
-                System.out.println("Error: El nombre huerto no puede ser vacio");
-            }
+            String nombreHuerto = leeStringNoVacio();
             System.out.print("Id cuartel: ");
-            int cuartel = sc.nextInt();
-            if(cuartel < 0){
-                System.out.println("Error: El id cuartel no puede ser negativa");
-            }
+            int cuartel = leeIntNoNegativo();
 
             ControlProduccion.createPlanCosecha(idPlan, nombrePlan, fechaInicio, fechaTermino, metaKilos, precioBasePorKilo, nombreHuerto, cuartel);
             System.out.println("Plan de cosecha creado exitosamente");
@@ -467,19 +367,15 @@ public class GestionHuertosUI {
         }catch (GestionHuertosException e){
             System.out.println(e.getMessage());
         }
-    }//en proceso
+    }
 
     private void cambiaEstadoPlan() {
         try{
             System.out.println("Cambiando el estado de un plan...");
             System.out.print("Id Plan: ");
-            int idPlan = sc.nextInt();
-            if(idPlan < 0){
-                System.out.println("Error: El id del plan no puede ser negativo");
-                return;
-            }
+            int idPlan = leeIntNoNegativo();
             System.out.print("Nuevo Estado del plan: [1=Planificado, 2=Ejecutando, 3=Cerrado, 4=Cancelado] ");
-            EstadoPlan estadoPlan = EstadoPlan.valueOf(sc.nextLine().toUpperCase());
+            EstadoPlan estadoPlan = EstadoPlan.values()[sc.nextInt()];
 
             ControlProduccion.changeEstadoPlan(idPlan, estadoPlan);
             System.out.println("Estado del cuartel cambiado exitosamente");
@@ -489,37 +385,21 @@ public class GestionHuertosUI {
         }catch(GestionHuertosException e){
             System.out.println(e.getMessage());
         }
-    }//en proceso
+    }
 
     private void agregaCuadrillasAPlan() {
         try{
             System.out.println("Agregando un cuadrillas a un plan de cosecha...");
             System.out.print("Id del plan: ");
-            int idPlan = sc.nextInt();
-            if(idPlan < 0){
-                System.out.println("Error: El id del plan no puede ser negativa");
-                return;
-            }
+            int idPlan = leeIntNoNegativo();
             System.out.print("Nro. de cuadrillas: ");
-            int cuadrillas = sc.nextInt();
-            if(cuadrillas < 0){
-                System.out.println("Error: El Nro. de cuadrillas no puede ser negativa");
-                return;
-            }
+            int cuadrillas = leeIntNoNegativo();
             System.out.println();
             for (int i = 0; i < cuadrillas; i++) {
                 System.out.println("Id cuadrilla: ");
-                int idCuadrilla = sc.nextInt();
-                if(idCuadrilla < 0){
-                    System.out.println("Error: El idCuadrilla no puede ser negativa");
-                    return;
-                }
+                int idCuadrilla = leeIntNoNegativo();
                 System.out.println("Nombre cuadrilla: ");
-                String nombreCuadrilla = sc.nextLine();
-                if(nombreCuadrilla.isBlank()){
-                    System.out.println("Error:  El nombre cuadrilla no puede ser vacio");
-                    return;
-                }
+                String nombreCuadrilla = leeStringNoVacio();
                 System.out.println("Rut supervisor: ");
                 Rut rut = Rut.of(sc.nextLine());
 
@@ -532,17 +412,17 @@ public class GestionHuertosUI {
             System.out.println(e.getMessage());
         }
 
-    }//en proceso
+    }
     
     private void asignaCosechadoresAPlan() {
         try {
         System.out.println("Asignando cosechadores a un plan de cosecha...");
         System.out.print("Id del plan: ");
-        int idPlan = sc.nextInt();
+        int idPlan = leeIntNoNegativo();
         System.out.print("Id cuadrilla:  ");
-        int idCuadrilla = sc.nextInt();
+        int idCuadrilla = leeIntNoNegativo();
         System.out.print("Nro. cosechador a asignar: ");
-        int nroCosecha = sc.nextInt();
+        int nroCosecha = leeIntNoNegativo();
         System.out.println();
         for (int i = 0; i < nroCosecha; i++) {
 
@@ -552,11 +432,7 @@ public class GestionHuertosUI {
                 System.out.println("Fecha de termino asignacion (dd/mm/yyyy): ");
                 LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next(),formato);
                 System.out.println("Meta (Kilos): ");
-                Double metaKilos = sc.nextDouble();
-                if(metaKilos < 0){
-                    System.out.println("La meta no puede ser negativa");
-                    return;
-                }
+                Double metaKilos = leeDoubleNoNegativo();
                 System.out.println("Rut cosechador: ");
                 Rut rut = Rut.of(sc.nextLine());
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
@@ -569,43 +445,24 @@ public class GestionHuertosUI {
     }catch (GestionHuertosException e){
         System.out.println(e.getMessage());
     }
-    }//en proceso
+    }
 
     private void agregaPesajeACosechador() {
         try{
             System.out.println("Agregando Pesaje a un cosechador...");
             System.out.print("Id pesaje: ");
-            int pesaje = sc.nextInt();
-            if(pesaje < 0){
-                System.out.println("Error: El pesaje no puede ser negativa");
-                return;
-            }
+            int pesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
             Rut rut = Rut.of(sc.nextLine());
-            if(rut == null){
-                System.out.println("Error: El rut no puede ser vacio");
-                return;
-            }
+
             System.out.print("Id plan");
-            int idPlan = sc.nextInt();
-            if(idPlan < 0){
-                System.out.println("Error: El idPlan no puede ser negativa");
-                return;
-            }
+            int idPlan = leeIntNoNegativo();
             System.out.print("Id cuadrilla: ");
-            int idCuadrilla = sc.nextInt();
-            if(idCuadrilla < 0){
-                System.out.println("Error: El idCuadrilla no puede ser negativa");
-                return;
-            }
+            int idCuadrilla = leeIntNoNegativo();
             System.out.print("Cantidad de Kilos: ");
-            float cantidadKilos = sc.nextFloat();
-            if(cantidadKilos < 0){
-                System.out.println("La cantidad de kilos no puede ser negativa");
-                return;
-            }
+            float cantidadKilos = leeFloatNoNegativo();
             System.out.print("Calidad: [1=Excelente, 2=Suficiente, 3=Deficiente] ");
-            Calidad calidad = Calidad.valueOf(sc.next().toUpperCase());
+            Calidad calidad = Calidad.valueOf(sc.next().toUpperCase());//preguntar
             ControlProduccion.addPesaje(pesaje,rut,idPlan,idCuadrilla,cantidadKilos,calidad);
             System.out.println("\nPesaje agregado exitosamente al cosechador");
         } catch (InputMismatchException e) {
@@ -619,17 +476,10 @@ public class GestionHuertosUI {
         try{
             System.out.println("Pagando pesajes pendientes a un cosechador...");
             System.out.print("Id pago pesaje: ");
-            int pagoPesaje = sc.nextInt();
-            if(pagoPesaje < 0){
-                System.out.println("Error: El pesaje no puede ser negativa");
-                return;
-            }
+            int pagoPesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
             Rut rut = Rut.of(sc.next());
-            if(rut == null){
-                System.out.println("Error: El rut no puede ser vacio");
-                return;
-            }
+
             ControlProduccion.addPagoPesaje(pagoPesaje,rut);
             System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
 
@@ -744,16 +594,20 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE PLANES DE COSECHA");
             System.out.println("----------------------------");
 
-            System.out.printf("%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s%n",
-                    "Id", "Nombre", "Fecha inicio", "Fecha término", "Meta (kg)", "Precio base (kg)",
-                    "Estado", "Id cuartel", "Nombre huerto", "Nro. cuadrillas");
+            System.out.printf(
+                    "%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s %-8s%n",
+                    "Id", "Nombre", "Fecha inicio", "Fecha término", "Meta kg", "Precio base Kg",
+                    "Estado", "Id cuartel", "Nombre huerto", "Nro. cuadrillas", "Meta %"
+            );
 
             for (String p : listaPlanes) {
                 String[] partes = p.split(";");
-                System.out.printf("%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s%n", partes[0], partes[1], partes[2], partes[3], partes[4], partes[5], partes[6], partes[7], partes[8], partes[9]);
+                System.out.printf("%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s %-8s%n",
+                        partes[0], partes[1], partes[2], partes[3], partes[4], partes[5],
+                        partes[6], partes[7], partes[8], partes[9], partes[10]);
             }
         }
-    }//falta agregar meta%
+    }
 
     private void listaPesajes(){
         String[] listaPesajes = ControlProduccion.listPesajes();
@@ -820,6 +674,86 @@ public class GestionHuertosUI {
     }
 
 
+    private String leeStringNoVacio() {
+        String strNoVacio;
+        strNoVacio = sc.next();
+        while (strNoVacio.isBlank()) {
+            System.out.print("String debe ser no vacío. Intente nuevamente: ");
+            strNoVacio = sc.next();
+        }
+        return strNoVacio;
+    }
+    private int leeIntNoNegativo() {
+        String nroNoNegativoStr;
+        int nroNoNegativo;
+        nroNoNegativoStr = sc.next();
+
+        while (true) {
+            try {
+                if (nroNoNegativoStr.isBlank()) {
+                    System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
+                    nroNoNegativoStr = sc.next();
+                }
+
+                nroNoNegativo = Integer.parseInt(nroNoNegativoStr);
+
+                if (nroNoNegativo >= 0) {
+                    return nroNoNegativo;
+                }
+
+                System.out.print("Número debe ser no negativo. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+
+            } catch (NumberFormatException e) {
+                System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+            }
+        }
+    }
+    private float leeFloatNoNegativo() {
+        String nroNoNegativoStr;
+        float nroNoNegativo;
+        nroNoNegativoStr = sc.next();
+        while (true) {
+            try {
+                if (nroNoNegativoStr.isBlank()) {
+                    System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
+                    nroNoNegativoStr = sc.next();
+                }
+                nroNoNegativo = Float.parseFloat(nroNoNegativoStr);
+                if (nroNoNegativo >= 0) {
+                    return nroNoNegativo;
+                }
+                System.out.print("Número debe ser no negativo. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+            } catch (NumberFormatException e) {
+                System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+            }
+        }
+    }
+    private double leeDoubleNoNegativo() {
+        String nroNoNegativoStr;
+        double nroNoNegativo;
+        nroNoNegativoStr = sc.next();
+        while (true) {
+            try {
+                if (nroNoNegativoStr.isBlank()) {
+                    System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
+                    nroNoNegativoStr = sc.next();
+                }
+                nroNoNegativo = Double.parseDouble(nroNoNegativoStr);
+                if (nroNoNegativo >= 0) {
+                    return nroNoNegativo;
+                }
+                System.out.print("Número debe ser no negativo. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+            } catch (NumberFormatException e) {
+                System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
+                nroNoNegativoStr = sc.next();
+            }
+        }
+    }
 
 }
 
