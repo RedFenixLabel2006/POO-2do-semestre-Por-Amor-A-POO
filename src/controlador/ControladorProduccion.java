@@ -173,14 +173,14 @@ public class ControladorProduccion {
             return 0;
         }
         List<Pesaje> pesajes = new ArrayList<>();
+        if (pesajes.size() == 0){
+            return 0;
+        }
         for (CosechadorAsignado cS : asignaciones ){
             Pesaje[] pesajecS = cS.getPesajes();
             for (Pesaje p : pesajecS ){
                 pesajes.add(p);
             }
-        }
-        if (pesajes.size() == 0){
-            return 0;
         }
         PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
         pesosPago.add(pP);
