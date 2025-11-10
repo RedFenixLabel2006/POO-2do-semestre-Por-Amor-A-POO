@@ -752,23 +752,23 @@ public class GestionHuertosUI {
         }
     }
     private LocalDate leeFechaValida() {
-        String fechaStr;
+        String fechaString;
         LocalDate fecha;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        fechaStr = sc.next();
+        fechaString = sc.next();
         while (true) {
             try {
-                if (fechaStr.isBlank()) {
+                if (fechaString.isBlank()) {
                     System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
-                    fechaStr = sc.next();
+                    fechaString = sc.next();
                 }
 
-                fecha = LocalDate.parse(fechaStr, formatter);
+                fecha = LocalDate.parse(fechaString, formatter);
                 return fecha;
 
             } catch (DateTimeParseException e) {
                 System.out.print("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
-                fechaStr = sc.next();
+                fechaString = sc.next();
             }
         }
     }
