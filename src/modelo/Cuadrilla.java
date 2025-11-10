@@ -1,7 +1,11 @@
 package modelo;
 
+import utilidades.GestionHuertosException;
+import utilidades.Rut;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Optional;
 
 public class Cuadrilla {
     private int id;
@@ -18,49 +22,63 @@ public class Cuadrilla {
         nombre = nom;
         supervisor = sup;
         planCosecha = plan;
-        //iniciado asi solo por no uso aun
+        //valor debug al no usarse aun
         maximoCosechadores = 100;
     }
 
     public int getId() {return id;}
     public String getNombre() {return nombre;}
-    public void setNombre(String nombre) {this.nombre = nombre;}
 
     public Supervisor getSupervisor(){
         return supervisor;
     }
-
     public PlanCosecha getPlanCosecha(){
         return planCosecha;
     }
 
-    public boolean addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ){
+    public void addCosechador(LocalDate flni, LocalDate fFin, double meta, Cosechador cos ) throws GestionHuertosException {
 
-        if (findCosechadorByRut(cos) == null && cosechadorAsignados.size() <= maximoCosechadores) {
-            cosechadorAsignados.add(new CosechadorAsignado(flni, fFin, meta, this, cos));
-            return true;
+        if (findCosechadorByRut(cos.getRut()).isPresent()){
+            throw new GestionHuertosException("Este cosechador ya esta asignado a esta cuadrilla");
         }
-        return false;
+        if (cosechadorAsignados.size()+1 > maximoCosechadores) {
+            throw new GestionHuertosException("Maximo de cosechadores alcanzados");
+        }
     }
 
     public Cosechador[] getCosechadores(){
         return cosechadorAsignados.toArray(new Cosechador[cosechadorAsignados.size()]);
     }
 
+    public double getKilosPesados(){
+        double kilosPesados = 0;
+        for (CosechadorAsignado cs: cosechadorAsignados){
+            Pesaje[] pesos = cs.getPesajes();
+            for (Pesaje p : pesos){
+                kilosPesados+= p.getCantidadKg();
+            }
+        }
+        return kilosPesados;
+    }
+
+    public CosechadorAsignado[] getAsignaciones(){
+        return cosechadorAsignados.toArray(new CosechadorAsignado[0]);
+    }
+
     public static int getMaximoCosechadores(){
         return maximoCosechadores;
     }
 
-    public void setMaximoCosechadores(int maximoCosechadores) {
-        this.maximoCosechadores = maximoCosechadores;
+    public static void setMaximoCosechadores(int maximoCosechadores) {
+        Cuadrilla.maximoCosechadores = maximoCosechadores;
     }
 
-    private Cosechador findCosechadorByRut(Cosechador cosechador){
+    private Optional<Cosechador> findCosechadorByRut(Rut rut){
         for (CosechadorAsignado cosechadorAsignado: cosechadorAsignados){
-            if (cosechadorAsignado.getCosechador().getRut().equals(cosechador.getRut())){
-                return cosechador;
+            if (cosechadorAsignado.getCosechador().getRut().equals(rut)){
+                return Optional.of(cosechadorAsignado.getCosechador());
             }
         }
-        return null;
+        return Optional.empty();
     }
 }

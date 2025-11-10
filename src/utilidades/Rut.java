@@ -33,6 +33,7 @@ public class Rut {
         Rut r = new Rut(numeroLong, dv);
         return r;
     }
+    @Override
     public String toString(){
         String rutS = String.valueOf(numero);
         char[] charRut = rutS.toCharArray();
