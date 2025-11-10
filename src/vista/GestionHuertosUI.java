@@ -25,6 +25,7 @@ public class GestionHuertosUI {
     }
 
     public void menu() throws GestionHuertosException {
+
         int opcion;
         do {
             System.out.println("\n::: MENÚ PRINCIPAL :::\n");
@@ -322,6 +323,7 @@ public class GestionHuertosUI {
             String nombreHuerto = leeStringNoVacio();
             System.out.println("Nuevo Estado de Cuartel: [1=Reposo invernal, 2=Floracion, 3=Cuaja, 4=Fructificacion, 5=Maduracion, 6=Cosecha, 7=Postcosecha] ");
             EstadoFenologico estado = EstadoFenologico.values()[sc.nextInt()];
+
 
             ControlProduccion.changeEstadoCuartel(nombreHuerto, idCuartel, estado);
             System.out.println("Estado del cuartel cambiado exitosamente");
