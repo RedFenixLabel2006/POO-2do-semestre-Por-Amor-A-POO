@@ -203,7 +203,7 @@ public class GestionHuertosUI {
                leeDoubleNoNegativo();
            }
            System.out.print("Rut: ");
-           Rut rut = Rut.of(sc.nextLine());//falta validad
+           Rut rut =  verificadorRut();
            System.out.print("Nombre: ");
            String nombre = leeStringNoVacio();
            System.out.print("Email: ");
@@ -226,8 +226,7 @@ public class GestionHuertosUI {
                       break;
                    case 3:
                        System.out.print("Fecha nacimiento (dd/mm/aaaa): )");
-                       DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                       LocalDate nacimiento = LocalDate.parse(sc.next(), formato);
+                       LocalDate nacimiento = leeFechaValida();
                        ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento);
                        System.out.println("\nCosechador creado exitosamente");
                        break;
@@ -274,7 +273,7 @@ public class GestionHuertosUI {
            System.out.print("Ubicacion: ");
            String ubicacion = leeStringNoVacio();
            System.out.print("Rut propietario: ");
-           Rut rutPropietario = Rut.of(sc.nextLine());
+           Rut rutPropietario = verificadorRut();
 
            ControlProduccion.createHuerto(nombre, superficie, ubicacion, rutPropietario);
            System.out.println("Huerto creado exitosamente \n");
@@ -342,11 +341,10 @@ public class GestionHuertosUI {
             String nombrePlan = leeStringNoVacio();
 
             System.out.print("Fecha de inicio (dd/mm/aaaa): ");
-            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
+            LocalDate fechaInicio = leeFechaValida();
 
             System.out.print("Fecha de termino (dd/mm/aaaa): ");
-            LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
+            LocalDate fechaTermino = leeFechaValida();
 
             System.out.print("Meta (Kilos): ");
             double metaKilos = leeDoubleNoNegativo();
@@ -401,7 +399,7 @@ public class GestionHuertosUI {
                 System.out.println("Nombre cuadrilla: ");
                 String nombreCuadrilla = leeStringNoVacio();
                 System.out.println("Rut supervisor: ");
-                Rut rut = Rut.of(sc.nextLine());
+                Rut rut = verificadorRut();
 
                 ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut);
                 System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
@@ -426,15 +424,14 @@ public class GestionHuertosUI {
         System.out.println();
         for (int i = 0; i < nroCosecha; i++) {
 
-                DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                 System.out.println("Fecha de inicio asignacion (dd/mm/yyyy): ");
-                LocalDate fechaInicioAsignacion = LocalDate.parse(sc.next(),formato);
+                LocalDate fechaInicioAsignacion = leeFechaValida();
                 System.out.println("Fecha de termino asignacion (dd/mm/yyyy): ");
-                LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next(),formato);
+                LocalDate fechaTerminoAsignacion = leeFechaValida();
                 System.out.println("Meta (Kilos): ");
                 Double metaKilos = leeDoubleNoNegativo();
                 System.out.println("Rut cosechador: ");
-                Rut rut = Rut.of(sc.nextLine());
+                Rut rut = verificadorRut();
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
         }
@@ -453,7 +450,7 @@ public class GestionHuertosUI {
             System.out.print("Id pesaje: ");
             int pesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut = Rut.of(sc.nextLine());
+            Rut rut = verificadorRut();
 
             System.out.print("Id plan");
             int idPlan = leeIntNoNegativo();
@@ -478,7 +475,7 @@ public class GestionHuertosUI {
             System.out.print("Id pago pesaje: ");
             int pagoPesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut = Rut.of(sc.next());
+            Rut rut =  verificadorRut();
 
             ControlProduccion.addPagoPesaje(pagoPesaje,rut);
             System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
@@ -754,6 +751,26 @@ public class GestionHuertosUI {
             }
         }
     }
+    private LocalDate leeFechaValida() {
+        String fechaString;
+        LocalDate fecha;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        fechaString = sc.next();
+        while (true) {
+            try {
+                if (fechaString.isBlank()) {
+                    System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
+                    fechaString = sc.next();
+                }
 
+                fecha = LocalDate.parse(fechaString, formatter);
+                return fecha;
+
+            } catch (DateTimeParseException e) {
+                System.out.print("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
+                fechaString = sc.next();
+            }
+        }
+    }
 }
 
