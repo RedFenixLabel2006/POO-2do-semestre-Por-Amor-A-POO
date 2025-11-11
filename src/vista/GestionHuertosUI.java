@@ -459,7 +459,23 @@ public class GestionHuertosUI {
             System.out.print("Cantidad de Kilos: ");
             float cantidadKilos = leeFloatNoNegativo();
             System.out.print("Calidad: [1=Excelente, 2=Suficiente, 3=Deficiente] ");
-            Calidad calidad = Calidad.valueOf(sc.next().toUpperCase());//preguntar
+            int opcion = leeIntNoNegativo();
+            Calidad calidad;
+            switch (opcion) {
+                case 1:
+                    calidad = Calidad.EXCELENTE;
+                    break;
+                case 2:
+                    calidad = Calidad.SUFICIENTE;
+                    break;
+                case 3:
+                    calidad = Calidad.DEFICIENTE;
+                    break;
+                default:
+                    System.out.println("Opcion invalidad");
+                    return;
+            }
+
             ControlProduccion.addPesaje(pesaje,rut,idPlan,idCuadrilla,cantidadKilos,calidad);
             System.out.println("\nPesaje agregado exitosamente al cosechador");
         } catch (InputMismatchException e) {
@@ -496,7 +512,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE PROPIETARIOS");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
+                    "Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
             for (String pr : propietarios) {
                 String[] datosP = pr.split(";");
                 if (datosP[5] == null || datosP.length < 5) {
@@ -517,7 +533,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE SUPERVISORES");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
+                    "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
             for (String s : supervisores) {
                 String[] datosS = s.split(";");
                 if (datosS[5] == null || datosS.length < 5) {
@@ -537,7 +553,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE COSECHADORES");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
+                    "Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
             for (String c : cosechadores) {
                 String[] datos = c.split(";");
                 if (datos[5] == null) {
@@ -663,9 +679,9 @@ public class GestionHuertosUI {
     }
 
     private void listaPagosPesajes() {
-        String[] listaPesajes = ControlProduccion.listPesajes();
+        String[] listaPesajes = ControlProduccion.listPagosPesajes();
         if (listaPesajes.length == 0) {
-            System.out.println("No se encontraron pesajes registrados");
+            System.out.println("No se encontraron pesajes  pagados registrados");
         }else {
             System.out.println("LISTADO DE PAGOS PESAJES");
             System.out.println("-----------------------------");
@@ -785,8 +801,7 @@ public class GestionHuertosUI {
                 String rutStrCopia = rutStr.replace(".","").replace("-","");
                 String numero = rutStrCopia.substring(0, rutStrCopia.length()-1);
                 char guion = rutStrCopia.charAt(rutStrCopia.length()-1);
-                System.out.println(numero);
-                System.out.println(guion);
+
 
                 int suma = 0;
                 int multiplicador = 2;

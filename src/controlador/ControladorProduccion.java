@@ -141,7 +141,7 @@ public class ControladorProduccion {
         PlanCosecha p = findPlanCosechaById(idPlan).orElseThrow(()-> new GestionHuertosException("No existe un plan con este id"));
         Cosechador c = findCosechadorByRut(rutCosechador).orElseThrow(() -> new GestionHuertosException("No existe cosechador con este rut"));
         if ((fInicio.isEqual(p.getInicio()) || fInicio.isAfter(p.getInicio()))){
-            if (fFin.isEqual(p.getFinReal()) || fFin.isBefore(p.getFinReal())){
+            if (fFin.isEqual(p.getFinEstimado()) || fFin.isBefore(p.getFinEstimado())){
                 p.addCosechadorToCuadrilla(idCuadrilla,fInicio,fFin,meta,c);
             } else {
                 throw new GestionHuertosException("Fecha de termino fuera de plazo de plan");
@@ -290,6 +290,7 @@ public class ControladorProduccion {
 
 
     public String[] listPesajes(){
+        System.out.println(pesos.size());
         if (pesos.isEmpty()) return new String[0];
         String[] datos = new String[pesos.size()];
         for (int i = 0; i < pesos.size(); i++) {
@@ -380,12 +381,13 @@ public class ControladorProduccion {
                             for (int i = 0; i < Integer.parseInt(opciones[1]); i++) {
                                 String[] datos = br.nextLine().split(";");
                                 createPlanCosecha(Integer.parseInt(datos[0]), datos[1], LocalDate.parse(datos[2],formatter), LocalDate.parse(datos[3],formatter) , Double.parseDouble(datos[4]), Float.parseFloat(datos[5]),datos[6], Integer.parseInt(datos[7]));
-                                break;
                             }
+                            break;
                         case "addCuadrillaToPlan":
                             for (int i = 0; i < Integer.parseInt(opciones[1]); i++) {
                                 String[] datos = br.nextLine().split(";");
                                 addCuadrillaToPlan(Integer.parseInt(datos[0]), Integer.parseInt(datos[1]), datos[2], Rut.of(datos[3]));
+
                             }
                             break;
 
@@ -406,7 +408,7 @@ public class ControladorProduccion {
                         case "changeEstadoCuartel":
                             for (int i = 0; i < Integer.parseInt(opciones[1]); i++) {
                                 String[] datos = br.nextLine().split(";");
-                                changeEstadoCuartel(datos[0], Integer.parseInt(datos[1]), EstadoFenologico.valueOf(datos[2]));
+                                changeEstadoCuartel(datos[1], Integer.parseInt(datos[0]), EstadoFenologico.valueOf(datos[2]));
                             }
                             break;
 
