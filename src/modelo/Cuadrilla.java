@@ -44,6 +44,7 @@ public class Cuadrilla {
         if (cosechadorAsignados.size()+1 > maximoCosechadores) {
             throw new GestionHuertosException("Maximo de cosechadores alcanzados");
         }
+        cosechadorAsignados.add(new CosechadorAsignado(flni, fFin, meta, this ,cos));
     }
 
     public Cosechador[] getCosechadores(){
