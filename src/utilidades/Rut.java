@@ -1,5 +1,7 @@
 package utilidades;
 
+import java.util.Objects;
+
 public class Rut {
     private long numero;
     private char dv;
@@ -8,26 +10,33 @@ public class Rut {
         this.numero = numero;
         this.dv = dv;
     }
-    public static Rut of(String rutStr)throws GestionHuertosException {
-        char[] rutChars = rutStr.toCharArray();
-        for(int i = 0; i < rutChars.length; i++){
-            if(!Character.isDigit(rutChars[i]) || rutChars[i] == '-'){
-                throw new GestionHuertosException("El rut entregado no es valido");
-                // ns si en el uml esta esta excepcion pero para guiarse
-            }
-        }
-        char dv = rutChars[rutChars.length-1];
-        String numeroStr = null;
-        for(int i = 0; i < rutChars.length-1; i++){
-            numeroStr = numeroStr + rutChars[i];
-        }
-        Long numeroLong = Long.parseLong(numeroStr);
-        Rut r = new Rut(numeroLong, dv);
-        return r;
-    }
-    @Override
-    public String toString(){
-        return  numero + "-" + dv;
+    public static Rut of(String rutStr){
+        rutStr.trim();
+        char dv = rutStr.charAt(rutStr.length()-1);
+        long numero = Long.parseLong(rutStr.substring(0, rutStr.length()-1).replace(".","").replace("-",""));
+        return new Rut(numero, dv);
     }
 
+    @Override
+    public String toString(){
+        String num = String.valueOf(numero);
+        StringBuilder sb = new StringBuilder(num);
+        for (int i = sb.length() - 3; i > 0; i -= 3) {
+            sb.insert(i, '.');
+        }
+        return  sb + "-" + dv;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Rut rut = (Rut) obj;
+        return numero == rut.numero && dv == rut.dv;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(numero, dv);
+    }
 }

@@ -56,7 +56,7 @@ public class GestionHuertosUI {
     private void menuHuertos() throws GestionHuertosException {
         int opcion;
         do {
-            System.out.println("\n>>> SUBMENU HUERTOD <<<\n");
+            System.out.println("\n>>> SUBMENU HUERTO <<<\n");
             System.out.println("1. Crear Cultivos");
             System.out.println("2. Crear Huerto");
             System.out.println("3. Agregar Cuarteles a Huerto");
@@ -204,7 +204,7 @@ public class GestionHuertosUI {
                leeDoubleNoNegativo();
            }
            System.out.print("Rut: ");
-           Rut rut = Rut.of(sc.nextLine());//falta validad
+           Rut rut =  verificadorRut();
            System.out.print("Nombre: ");
            String nombre = leeStringNoVacio();
            System.out.print("Email: ");
@@ -227,8 +227,7 @@ public class GestionHuertosUI {
                       break;
                    case 3:
                        System.out.print("Fecha nacimiento (dd/mm/aaaa): )");
-                       DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                       LocalDate nacimiento = LocalDate.parse(sc.next(), formato);
+                       LocalDate nacimiento = leeFechaValida();
                        ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento);
                        System.out.println("\nCosechador creado exitosamente");
                        break;
@@ -275,7 +274,7 @@ public class GestionHuertosUI {
            System.out.print("Ubicacion: ");
            String ubicacion = leeStringNoVacio();
            System.out.print("Rut propietario: ");
-           Rut rutPropietario = Rut.of(sc.nextLine());
+           Rut rutPropietario = verificadorRut();
 
            ControlProduccion.createHuerto(nombre, superficie, ubicacion, rutPropietario);
            System.out.println("Huerto creado exitosamente \n");
@@ -344,11 +343,10 @@ public class GestionHuertosUI {
             String nombrePlan = leeStringNoVacio();
 
             System.out.print("Fecha de inicio (dd/mm/aaaa): ");
-            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            LocalDate fechaInicio = LocalDate.parse(sc.next(),formato);
+            LocalDate fechaInicio = leeFechaValida();
 
             System.out.print("Fecha de termino (dd/mm/aaaa): ");
-            LocalDate fechaTermino = LocalDate.parse(sc.next(),formato);
+            LocalDate fechaTermino = leeFechaValida();
 
             System.out.print("Meta (Kilos): ");
             double metaKilos = leeDoubleNoNegativo();
@@ -403,7 +401,7 @@ public class GestionHuertosUI {
                 System.out.println("Nombre cuadrilla: ");
                 String nombreCuadrilla = leeStringNoVacio();
                 System.out.println("Rut supervisor: ");
-                Rut rut = Rut.of(sc.nextLine());
+                Rut rut = verificadorRut();
 
                 ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut);
                 System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
@@ -428,15 +426,14 @@ public class GestionHuertosUI {
         System.out.println();
         for (int i = 0; i < nroCosecha; i++) {
 
-                DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                 System.out.println("Fecha de inicio asignacion (dd/mm/yyyy): ");
-                LocalDate fechaInicioAsignacion = LocalDate.parse(sc.next(),formato);
+                LocalDate fechaInicioAsignacion = leeFechaValida();
                 System.out.println("Fecha de termino asignacion (dd/mm/yyyy): ");
-                LocalDate fechaTerminoAsignacion = LocalDate.parse(sc.next(),formato);
+                LocalDate fechaTerminoAsignacion = leeFechaValida();
                 System.out.println("Meta (Kilos): ");
                 Double metaKilos = leeDoubleNoNegativo();
                 System.out.println("Rut cosechador: ");
-                Rut rut = Rut.of(sc.nextLine());
+                Rut rut = verificadorRut();
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
         }
@@ -455,7 +452,7 @@ public class GestionHuertosUI {
             System.out.print("Id pesaje: ");
             int pesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut = Rut.of(sc.nextLine());
+            Rut rut = verificadorRut();
 
             System.out.print("Id plan");
             int idPlan = leeIntNoNegativo();
@@ -464,7 +461,23 @@ public class GestionHuertosUI {
             System.out.print("Cantidad de Kilos: ");
             float cantidadKilos = leeFloatNoNegativo();
             System.out.print("Calidad: [1=Excelente, 2=Suficiente, 3=Deficiente] ");
-            Calidad calidad = Calidad.valueOf(sc.next().toUpperCase());//preguntar
+            int opcion = leeIntNoNegativo();
+            Calidad calidad;
+            switch (opcion) {
+                case 1:
+                    calidad = Calidad.EXCELENTE;
+                    break;
+                case 2:
+                    calidad = Calidad.SUFICIENTE;
+                    break;
+                case 3:
+                    calidad = Calidad.DEFICIENTE;
+                    break;
+                default:
+                    System.out.println("Opcion invalidad");
+                    return;
+            }
+
             ControlProduccion.addPesaje(pesaje,rut,idPlan,idCuadrilla,cantidadKilos,calidad);
             System.out.println("\nPesaje agregado exitosamente al cosechador");
         } catch (InputMismatchException e) {
@@ -480,7 +493,7 @@ public class GestionHuertosUI {
             System.out.print("Id pago pesaje: ");
             int pagoPesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut = Rut.of(sc.next());
+            Rut rut =  verificadorRut();
 
             ControlProduccion.addPagoPesaje(pagoPesaje,rut);
             System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
@@ -501,7 +514,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE PROPIETARIOS");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-25s %-5s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
+                    "Rut", "Nombre", "Dirección", "email", "Dirección comercial", "Nro. huertos");
             for (String pr : propietarios) {
                 String[] datosP = pr.split(";");
                 if (datosP[5] == null || datosP.length < 5) {
@@ -522,7 +535,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE SUPERVISORES");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
+                    "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
             for (String s : supervisores) {
                 String[] datosS = s.split(";");
                 if (datosS[5] == null || datosS.length < 5) {
@@ -542,7 +555,7 @@ public class GestionHuertosUI {
             System.out.println("LISTADO DE COSECHADORES");
             System.out.println("---------------------------------------------------------------");
             System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "utilidades.Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
+                    "Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
             for (String c : cosechadores) {
                 String[] datos = c.split(";");
                 if (datos[5] == null) {
@@ -565,7 +578,7 @@ public class GestionHuertosUI {
 
             for (String c : listaCultivos) {
                 String[] cPartes = c.split(";");
-                System.out.printf("%-5s %-10s %-15s %-12s %-15s%n", cPartes[0], cPartes[1], cPartes[2], cPartes[3], cPartes[4]);
+                System.out.printf("%-5s %-10s %-15s %-12s %-15s%n", cPartes[0], cPartes[1], cPartes[2], (Float.valueOf(cPartes[3])*100)+"%", cPartes[4]);
             }
 
         }
@@ -574,7 +587,7 @@ public class GestionHuertosUI {
     private void listaHuertos() {
         String[] listaHuertos = ControlProduccion.listHuertos();
         if (listaHuertos.length == 0) {
-            System.out.println("No se encontraron cultivos registrados");
+            System.out.println("No se encontraron huertos registrados");
         } else {
             System.out.println("LISTADO DE HUERTOS");
             System.out.println("-------------------");
@@ -635,35 +648,42 @@ public class GestionHuertosUI {
     }
 
     private void listaPesajesCosechador() throws GestionHuertosException {
-        System.out.println("Ingrese el rut del cosechador (Sin puntos)");
-        String rut = sc.next();
-        Rut rutR = Rut.of(rut);
-        String[] listaPesajes = ControlProduccion.listPesajesCosechador(rutR);
-        if (listaPesajes.length == 0) {
-            System.out.println("No se encontraron pesajes registrados");
-        }else{
-            System.out.println("LISTADO DE PESAJES");
-            System.out.println("-----------------------------");
-            System.out.printf("%-4s %-12s %-12s %-10s %-10s %-12s %-12s%n",
-                    "Id", "Fecha", "Calidad", "Cantidad Kg", "Precio $",
-                    "Monto $", "Pagado el");
-            for(String p : listaPesajes){
-                String[] partes = p.split(";");
-                if(partes[6].equals(null)){
-                    partes[6] = "Impago";
-                }
+        try {
+            System.out.println("Ingrese el rut del cosechador");
+            String rut = sc.next();
+            Rut rutR = Rut.of(rut);
+            String[] listaPesajes = ControlProduccion.listPesajesCosechador(rutR);
+            if (listaPesajes.length == 0) {
+                System.out.println("No se encontraron pesajes registrados");
+            }else{
+                System.out.println("LISTADO DE PESAJES");
+                System.out.println("-----------------------------");
                 System.out.printf("%-4s %-12s %-12s %-10s %-10s %-12s %-12s%n",
-                        partes[0], partes[1], partes[2], partes[3], partes[4],
-                        partes[5], partes[6]);
+                        "Id", "Fecha", "Calidad", "Cantidad Kg", "Precio $",
+                        "Monto $", "Pagado el");
+                for(String p : listaPesajes){
+                    String[] partes = p.split(";");
+                    if(partes[6].equals(null)){
+                        partes[6] = "Impago";
+                    }
+                    System.out.printf("%-4s %-12s %-12s %-10s %-10s %-12s %-12s%n",
+                            partes[0], partes[1], partes[2], partes[3], partes[4],
+                            partes[5], partes[6]);
+                }
             }
+
+        } catch (NullPointerException e){
+            System.out.println("Lista con null");
+        } catch (GestionHuertosException e){
+            System.out.println("Error: "+e.getMessage());
         }
 
     }
 
     private void listaPagosPesajes() {
-        String[] listaPesajes = ControlProduccion.listPesajes();
+        String[] listaPesajes = ControlProduccion.listPagosPesajes();
         if (listaPesajes.length == 0) {
-            System.out.println("No se encontraron pesajes registrados");
+            System.out.println("No se encontraron pesajes  pagados registrados");
         }else {
             System.out.println("LISTADO DE PAGOS PESAJES");
             System.out.println("-----------------------------");
@@ -756,6 +776,69 @@ public class GestionHuertosUI {
             }
         }
     }
+    private LocalDate leeFechaValida() {
+        String fechaString;
+        LocalDate fecha;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        while (true) {
+            try {
+                fechaString = leeStringNoVacio();
 
+                fecha = LocalDate.parse(fechaString, formatter);
+                return fecha;
+
+            } catch (DateTimeParseException e) {
+                System.out.print("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
+            }
+        }
+    }
+
+    private Rut verificadorRut() throws GestionHuertosException{
+
+
+        while (true){
+
+            String rutStr = leeStringNoVacio();
+            if (rutStr.matches("^\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dkK]$")) {
+                String rutStrCopia = rutStr.replace(".","").replace("-","");
+                String numero = rutStrCopia.substring(0, rutStrCopia.length()-1);
+                char guion = rutStrCopia.charAt(rutStrCopia.length()-1);
+
+
+                int suma = 0;
+                int multiplicador = 2;
+                for (int i = numero.length() - 1; i >= 0; i--) {
+                    suma += Character.getNumericValue(numero.charAt(i)) * multiplicador;
+                    multiplicador = (multiplicador == 7) ? 2 : multiplicador + 1;
+                }
+
+                int resto = 11- (suma % 11);
+                char dvCalculado;
+                if (resto == 11) {
+                    dvCalculado = '0';
+                } else if (resto == 10) {
+                    dvCalculado = 'K';
+                } else {
+                    dvCalculado = (char) (resto + '0');
+                }
+                System.out.println(dvCalculado);
+                if (!(Character.toUpperCase(guion) == dvCalculado)) {
+                    throw new GestionHuertosException("Guion de rut invalido");
+                } else{
+                    return Rut.of(rutStr);
+                }
+
+            } else{
+                throw new GestionHuertosException("Formato de rut invalido");
+            }
+
+
+
+
+
+        }
+
+
+    }
 }
 
