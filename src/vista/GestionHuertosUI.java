@@ -621,16 +621,15 @@ public class GestionHuertosUI {
             System.out.println("----------------------------");
 
             System.out.printf(
-                    "%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s %-8s%n",
+                    "%-6s %-18s %-14s %-14s %-10s %-15s %-15s %-12s %-20s %-18s %-8s%n",
                     "Id", "Nombre", "Fecha inicio", "Fecha término", "Meta kg", "Precio base Kg",
-                    "Estado", "Id cuartel", "Nombre huerto", "Nro. cuadrillas", "Meta %"
-            );
+                    "Estado", "Id cuartel", "Nombre huerto", "Nro. cuadrillas", "Meta %");
 
             for (String p : listaPlanes) {
                 String[] partes = p.split(";");
-                System.out.printf("%-6s %-15s %-12s %-12s %-10s %-15s %-12s %-10s %-20s %-15s %-8s%n",
+                System.out.printf("%-6s %-18s %-14s %-14s %-10s %-15s %-15s %-12s %-20s %-18s %-8s%n",
                         partes[0], partes[1], partes[2], partes[3], partes[4], partes[5],
-                        partes[6], partes[7], partes[8], partes[9], partes[10]);
+                        partes[6], partes[7], partes[8], partes[9], partes[10] + "%");
             }
         }
     }
