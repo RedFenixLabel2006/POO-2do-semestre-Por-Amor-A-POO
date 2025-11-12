@@ -1,6 +1,6 @@
 package controlador;
 
-import java.io.BufferedReader;
+
 import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -16,16 +16,29 @@ import utilidades.*;
 
 public class ControladorProduccion {
 
-    private ArrayList<Cultivo> cultivos = new ArrayList<>();
-    private ArrayList<Huerto> huertos = new ArrayList<>();
-    private ArrayList<PlanCosecha> planes = new ArrayList<>();
-    private ArrayList<Persona> personas = new ArrayList<>();
-    private ArrayList<Pesaje> pesos = new ArrayList<>();
-    private ArrayList<PagoPesaje> pesosPago = new ArrayList<>();
+    private List<Cultivo> cultivos;
+    private List<Huerto> huertos;
+    private List<PlanCosecha> planes;
+    private List<Persona> personas;
+    private List<Pesaje> pesos;
+    private List<PagoPesaje> pesosPago;
 
+    //creacion constructor
     private static ControladorProduccion instancia;
+    public static ControladorProduccion getInstancia() {
+        if (instancia == null) {
+            instancia = new ControladorProduccion();
+        }
+        return instancia;
+    }
 
-    {
+    private ControladorProduccion(){
+        cultivos = new ArrayList<>();
+        huertos = new ArrayList<>();
+        planes = new ArrayList<>();
+        personas = new ArrayList<>();
+        pesos = new ArrayList<>();
+        pesosPago = new ArrayList<>();
         try {
             readDataFromTextFile();
         } catch (IOException e) {
@@ -35,12 +48,6 @@ public class ControladorProduccion {
         }
     }
 
-    public static ControladorProduccion getInstancia() {
-        if (instancia == null) {
-            instancia = new ControladorProduccion();
-        }
-        return instancia;
-    }
 
     public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
 
@@ -238,7 +245,6 @@ public class ControladorProduccion {
         return lista.toArray(new String[lista.size()]);
     }
 
-
     public String[] listSupervisores() {
         if (personas.isEmpty()) {return new String[0];}
         List<String> lista = new ArrayList<>();
@@ -430,6 +436,8 @@ public class ControladorProduccion {
         }
     }
 
+
+    //BUSCADORES
 
     private Optional<Propietario> findPropietarioByRut(Rut rut){
         for (Persona pe : personas) {
