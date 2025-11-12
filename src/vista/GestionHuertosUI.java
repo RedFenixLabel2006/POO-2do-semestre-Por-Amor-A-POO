@@ -14,9 +14,11 @@ import utilidades.*;
 public class GestionHuertosUI {
     private Scanner sc = new Scanner(System.in);
     ControladorProduccion ControlProduccion = ControladorProduccion.getInstancia();
-
     private static GestionHuertosUI instance = null;
-    public GestionHuertosUI() {}
+    private GestionHuertosUI() {
+
+    }
+
     public static GestionHuertosUI getInstance() {
         if (instance == null) {
             instance = new GestionHuertosUI();
@@ -25,6 +27,7 @@ public class GestionHuertosUI {
     }
 
     public void menu() throws GestionHuertosException {
+
         int opcion;
         do {
             System.out.println("\n::: MENÚ PRINCIPAL :::\n");
@@ -34,10 +37,10 @@ public class GestionHuertosUI {
             System.out.println("4. Menú Listados");
             System.out.println("5. Salir");
             System.out.println("   Opción: ");
-            opcion = sc.nextInt();
+            opcion = leeIntNoNegativo();
             while (opcion > 5 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
-                opcion = sc.nextInt();
+                opcion = leeIntNoNegativo();
             }
             switch (opcion) {
                 case 1: creaPersona();break;
@@ -62,11 +65,11 @@ public class GestionHuertosUI {
             System.out.println("4. Cambiar Estado Cuartel");
             System.out.println("5. Volver");
             System.out.println("   Opción: ");
-            opcion = sc.nextInt();
+            opcion = leeIntNoNegativo();
 
             while (opcion > 5 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
-                opcion = sc.nextInt();
+                opcion = leeIntNoNegativo();
 
             }
             switch (opcion){
@@ -103,11 +106,11 @@ public class GestionHuertosUI {
             System.out.println("6. Pagar Pesajes Impagos de Cosechador");
             System.out.println("7. Volver");
             System.out.println("  Opción: ");
-            opcion = sc.nextInt();
+            opcion = leeIntNoNegativo();
 
             while (opcion > 7 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
-                opcion = sc.nextInt();
+                opcion = leeIntNoNegativo();
 
             }
             switch (opcion) {
@@ -151,10 +154,10 @@ public class GestionHuertosUI {
             System.out.println("8. Listado Pesajes de un Cosechador");
             System.out.println("9. Listado de pagos");
             System.out.println("10. Volver");
-            opcion = sc.nextInt();
+            opcion = leeIntNoNegativo();
             while (opcion > 10 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
-                opcion = sc.nextInt();
+                opcion = leeIntNoNegativo();
             }
 
             switch (opcion) {
@@ -220,7 +223,7 @@ public class GestionHuertosUI {
                        break;
                    case 2:
                        System.out.print("Profesion: ");
-                       String prof =  leeStringNoVacio();
+                       String prof = leeStringNoVacio();
                        ControlProduccion.createSupervisor(rut, nombre, email, direccion, prof);
                        System.out.println("\nSupervisor creado exitosamente");
                       break;
@@ -233,8 +236,6 @@ public class GestionHuertosUI {
                }
        }catch (InputMismatchException e){
            System.out.println("Error: Entrada inválida en uno o más datos de entrada");
-       }catch( DateTimeParseException e){
-           System.out.println("Error: Formato de la fecha no valido");
        }catch (GestionHuertosException e){
            System.out.println(e.getMessage());
        }
@@ -300,15 +301,16 @@ public class GestionHuertosUI {
               float superficieCuartel = leeFloatNoNegativo();
               System.out.print("Id cultivo del cuartel: ");
               int idCultivo = leeIntNoNegativo();
-              try {
+
                   ControlProduccion.addCuartelToHuerto(nombre, idCuartel, superficieCuartel, idCultivo);
                   System.out.println("Cuartel agregado exitosamente al huerto.");
-              } catch (GestionHuertosException e) {
-                  System.out.println("Error al agregar cuartel: " + e.getMessage());
-              }
+
+
           }
       }catch (InputMismatchException e){
           System.out.println("Error: Entrada inválida en uno o más datos de entrada");
+      }catch (GestionHuertosException e) {
+          System.out.println("Error al agregar cuartel: " + e.getMessage());
       }
     }
 
@@ -320,8 +322,20 @@ public class GestionHuertosUI {
             System.out.print("Nombre del huerto: ");
             String nombreHuerto = leeStringNoVacio();
             System.out.println("Nuevo Estado de Cuartel: [1=Reposo invernal, 2=Floracion, 3=Cuaja, 4=Fructificacion, 5=Maduracion, 6=Cosecha, 7=Postcosecha] ");
-            EstadoFenologico estado = EstadoFenologico.values()[sc.nextInt()];
-
+            int numE = leeIntNoNegativo();
+            EstadoFenologico estado;
+            switch (numE){
+                case 1:estado = EstadoFenologico.REPOSO_INVERNAL;break;
+                case 2:estado = EstadoFenologico.FLORACION;break;
+                case 3:estado = EstadoFenologico.CUAJA;break;
+                case 4:estado = EstadoFenologico.FRUCTIFICACION;break;
+                case 5:estado = EstadoFenologico.MADURACION;break;
+                case 6:estado = EstadoFenologico.COSECHA;break;
+                case 7:estado = EstadoFenologico.POSTCOSECHA;break;
+                default:
+                    System.out.println("Opcion no valida");
+                    return;
+            }
             ControlProduccion.changeEstadoCuartel(nombreHuerto, idCuartel, estado);
             System.out.println("Estado del cuartel cambiado exitosamente");
         }catch (InputMismatchException e){
@@ -360,8 +374,6 @@ public class GestionHuertosUI {
 
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
-        }catch (DateTimeParseException e){
-            System.out.println("Error: En el formato de la fecha: ");
         }catch (GestionHuertosException e){
             System.out.println(e.getMessage());
         }
@@ -373,7 +385,17 @@ public class GestionHuertosUI {
             System.out.print("Id Plan: ");
             int idPlan = leeIntNoNegativo();
             System.out.print("Nuevo Estado del plan: [1=Planificado, 2=Ejecutando, 3=Cerrado, 4=Cancelado] ");
-            EstadoPlan estadoPlan = EstadoPlan.values()[sc.nextInt()];
+            int numEstado = leeIntNoNegativo();
+            EstadoPlan estadoPlan;
+            switch (numEstado){
+                case 1: estadoPlan = EstadoPlan.PLANIFICADO;break;
+                case 2: estadoPlan = EstadoPlan.EJECUTANDO;break;
+                case 3: estadoPlan = EstadoPlan.CERRADO;break;
+                case 4: estadoPlan = EstadoPlan.CANCELADO;break;
+                default:
+                    System.out.println("Opcion no valida");
+                    return;
+            }
 
             ControlProduccion.changeEstadoPlan(idPlan, estadoPlan);
             System.out.println("Estado del cuartel cambiado exitosamente");
@@ -437,8 +459,6 @@ public class GestionHuertosUI {
         }
     }catch (InputMismatchException e){
         System.out.println("Error: En una o mas datos de entrada");
-    }catch (DateTimeParseException e){
-        System.out.println("Error: Fecha de asignacion (dd/mm/yyyy): ");
     }catch (GestionHuertosException e){
         System.out.println(e.getMessage());
     }
@@ -451,7 +471,6 @@ public class GestionHuertosUI {
             int pesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
             Rut rut = verificadorRut();
-
             System.out.print("Id plan");
             int idPlan = leeIntNoNegativo();
             System.out.print("Id cuadrilla: ");
@@ -462,17 +481,11 @@ public class GestionHuertosUI {
             int opcion = leeIntNoNegativo();
             Calidad calidad;
             switch (opcion) {
-                case 1:
-                    calidad = Calidad.EXCELENTE;
-                    break;
-                case 2:
-                    calidad = Calidad.SUFICIENTE;
-                    break;
-                case 3:
-                    calidad = Calidad.DEFICIENTE;
-                    break;
+                case 1:calidad = Calidad.EXCELENTE;break;
+                case 2:calidad = Calidad.SUFICIENTE;break;
+                case 3:calidad = Calidad.DEFICIENTE;break;
                 default:
-                    System.out.println("Opcion invalidad");
+                    System.out.println("Opcion invalidado");
                     return;
             }
 
@@ -694,6 +707,7 @@ public class GestionHuertosUI {
     }
 
 
+    //METODOS PRIVADOS DE VALIDACION DE DATOS
     private String leeStringNoVacio() {
         String strNoVacio;
         strNoVacio = sc.next();
@@ -703,6 +717,7 @@ public class GestionHuertosUI {
         }
         return strNoVacio;
     }
+
     private int leeIntNoNegativo() {
         String nroNoNegativoStr;
         int nroNoNegativo;
@@ -730,6 +745,7 @@ public class GestionHuertosUI {
             }
         }
     }
+
     private float leeFloatNoNegativo() {
         String nroNoNegativoStr;
         float nroNoNegativo;
@@ -752,6 +768,7 @@ public class GestionHuertosUI {
             }
         }
     }
+
     private double leeDoubleNoNegativo() {
         String nroNoNegativoStr;
         double nroNoNegativo;
@@ -774,6 +791,7 @@ public class GestionHuertosUI {
             }
         }
     }
+
     private LocalDate leeFechaValida() {
         String fechaString;
         LocalDate fecha;
