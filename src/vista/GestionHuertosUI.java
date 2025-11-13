@@ -506,7 +506,15 @@ public class GestionHuertosUI {
             System.out.print("Rut cosechador: ");
             Rut rut =  verificadorRut();
 
-            System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
+            //mensaje mas detallado
+            double montoPagado = ControlProduccion.addPagoPesaje(pagoPesaje,rut);
+            if(montoPagado>0){
+                System.out.println("\nMonto pagado al cosechador: $"+montoPagado);
+            }else{
+                System.out.println("\nEl cosechador no posee pesajes impagos");
+            }
+
+
 
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
