@@ -6,6 +6,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import utilidades.*;
@@ -630,8 +631,7 @@ public class GestionHuertosUI {
     private void listaPesajesCosechador() throws GestionHuertosException {
         try {
             System.out.println("Ingrese el rut del cosechador");
-            String rut = sc.next();
-            Rut rutR = Rut.of(rut);
+            Rut rutR = Rut.of(leeStringNoVacio());
             String[] listaPesajes = ControlProduccion.listPesajesCosechador(rutR);
             if (listaPesajes.length == 0) {
                 System.out.println("No se encontraron pesajes registrados");
@@ -763,7 +763,7 @@ public class GestionHuertosUI {
 
     private LocalDate leeFechaValida() {
         String fechaString;
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy").withResolverStyle(ResolverStyle.STRICT);
         while (true) {
             try {
                 fechaString = leeStringNoVacio();
