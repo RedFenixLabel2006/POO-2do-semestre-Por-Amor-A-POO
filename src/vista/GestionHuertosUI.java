@@ -506,7 +506,6 @@ public class GestionHuertosUI {
             System.out.print("Rut cosechador: ");
             Rut rut =  verificadorRut();
 
-            ControlProduccion.addPagoPesaje(pagoPesaje,rut);
             System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
 
         }catch (InputMismatchException e){
