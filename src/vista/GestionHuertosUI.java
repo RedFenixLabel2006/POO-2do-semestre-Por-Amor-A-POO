@@ -16,7 +16,6 @@ public class GestionHuertosUI {
     ControladorProduccion ControlProduccion = ControladorProduccion.getInstancia();
     private static GestionHuertosUI instance = null;
     private GestionHuertosUI() {
-
     }
 
     public static GestionHuertosUI getInstance() {
@@ -27,9 +26,8 @@ public class GestionHuertosUI {
     }
 
     public void menu() throws GestionHuertosException {
-
-        int opcion;
         do {
+            int opcion;
             System.out.println("\n::: MENÚ PRINCIPAL :::\n");
             System.out.println("1. Crear Personas");
             System.out.println("2. Menú Huertos");
@@ -206,7 +204,7 @@ public class GestionHuertosUI {
                leeDoubleNoNegativo();
            }
            System.out.print("Rut: ");
-           Rut rut =  verificadorRut();
+           Rut rut = Rut.of(leeStringNoVacioParaRut());
            System.out.print("Nombre: ");
            String nombre = leeStringNoVacio();
            System.out.print("Email: ");
@@ -228,7 +226,7 @@ public class GestionHuertosUI {
                        System.out.println("\nSupervisor creado exitosamente");
                       break;
                    case 3:
-                       System.out.print("Fecha nacimiento (dd/mm/aaaa): )");
+                       System.out.print("Fecha nacimiento (dd/mm/aaaa): ");
                        LocalDate nacimiento = leeFechaValida();
                        ControlProduccion.createCosechador(rut, nombre, email, direccion, nacimiento);
                        System.out.println("\nCosechador creado exitosamente");
@@ -274,7 +272,7 @@ public class GestionHuertosUI {
            System.out.print("Ubicacion: ");
            String ubicacion = leeStringNoVacio();
            System.out.print("Rut propietario: ");
-           Rut rutPropietario = verificadorRut();
+           Rut rutPropietario = Rut.of(leeStringNoVacioParaRut());
 
            ControlProduccion.createHuerto(nombre, superficie, ubicacion, rutPropietario);
            System.out.println("Huerto creado exitosamente \n");
@@ -421,7 +419,7 @@ public class GestionHuertosUI {
                 System.out.println("Nombre cuadrilla: ");
                 String nombreCuadrilla = leeStringNoVacio();
                 System.out.println("Rut supervisor: ");
-                Rut rut = verificadorRut();
+                Rut rut = Rut.of(leeStringNoVacioParaRut());
 
                 ControlProduccion.addCuadrillaToPlan(idPlan, idCuadrilla, nombreCuadrilla, rut);
                 System.out.println("Cuadrilla agregada exitosamente al plan de cosecha");
@@ -453,7 +451,7 @@ public class GestionHuertosUI {
                 System.out.println("Meta (Kilos): ");
                 Double metaKilos = leeDoubleNoNegativo();
                 System.out.println("Rut cosechador: ");
-                Rut rut = verificadorRut();
+                Rut rut = Rut.of(leeStringNoVacioParaRut());
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
                 System.out.println("Cosechador asignado exitosamente a una cuadrilla del plan de cosecha");
         }
@@ -470,7 +468,7 @@ public class GestionHuertosUI {
             System.out.print("Id pesaje: ");
             int pesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut = verificadorRut();
+            Rut rut = Rut.of(leeStringNoVacioParaRut());
             System.out.print("Id plan");
             int idPlan = leeIntNoNegativo();
             System.out.print("Id cuadrilla: ");
@@ -504,7 +502,7 @@ public class GestionHuertosUI {
             System.out.print("Id pago pesaje: ");
             int pagoPesaje = leeIntNoNegativo();
             System.out.print("Rut cosechador: ");
-            Rut rut =  verificadorRut();
+            Rut rut =  Rut.of(leeStringNoVacioParaRut());
 
             System.out.println("\nMonto pagado al cosechador: $"+ControlProduccion.addPagoPesaje(pagoPesaje,rut));
 
@@ -707,9 +705,20 @@ public class GestionHuertosUI {
 
     //METODOS PRIVADOS DE VALIDACION DE DATOS
     private String leeStringNoVacio() {
+        sc.next();
+        String strNoVacio;
+        strNoVacio = sc.nextLine().trim();
+        while (strNoVacio.isBlank()) {
+            System.out.print("String debe ser no vacío. Intente nuevamente: ");
+            strNoVacio = sc.nextLine().trim();
+        }
+        return strNoVacio;
+    }
+    private String leeStringNoVacioParaRut() {
         String strNoVacio;
         strNoVacio = sc.next();
         while (strNoVacio.isBlank()) {
+            sc.next();
             System.out.print("String debe ser no vacío. Intente nuevamente: ");
             strNoVacio = sc.next();
         }
@@ -794,9 +803,13 @@ public class GestionHuertosUI {
         String fechaString;
         LocalDate fecha;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        fechaString = sc.next();
         while (true) {
             try {
-                fechaString = leeStringNoVacio();
+                if (fechaString.isBlank()) {
+                    System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
+                    fechaString = sc.next();
+                }
 
                 fecha = LocalDate.parse(fechaString, formatter);
                 return fecha;
@@ -807,52 +820,5 @@ public class GestionHuertosUI {
         }
     }
 
-    private Rut verificadorRut() throws GestionHuertosException{
-
-
-        while (true){
-
-            String rutStr = leeStringNoVacio();
-            if (rutStr.matches("^\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dkK]$")) {
-                String rutStrCopia = rutStr.replace(".","").replace("-","");
-                String numero = rutStrCopia.substring(0, rutStrCopia.length()-1);
-                char guion = rutStrCopia.charAt(rutStrCopia.length()-1);
-
-
-                int suma = 0;
-                int multiplicador = 2;
-                for (int i = numero.length() - 1; i >= 0; i--) {
-                    suma += Character.getNumericValue(numero.charAt(i)) * multiplicador;
-                    multiplicador = (multiplicador == 7) ? 2 : multiplicador + 1;
-                }
-
-                int resto = 11- (suma % 11);
-                char dvCalculado;
-                if (resto == 11) {
-                    dvCalculado = '0';
-                } else if (resto == 10) {
-                    dvCalculado = 'K';
-                } else {
-                    dvCalculado = (char) (resto + '0');
-                }
-                System.out.println(dvCalculado);
-                if (!(Character.toUpperCase(guion) == dvCalculado)) {
-                    throw new GestionHuertosException("Guion de rut invalido");
-                } else{
-                    return Rut.of(rutStr);
-                }
-
-            } else{
-                throw new GestionHuertosException("Formato de rut invalido");
-            }
-
-
-
-
-
-        }
-
-
-    }
 }
 
