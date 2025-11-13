@@ -23,8 +23,9 @@ public class ControladorProduccion {
     private List<Pesaje> pesos;
     private List<PagoPesaje> pesosPago;
 
-    //creacion constructor
     private static ControladorProduccion instancia;
+
+
     public static ControladorProduccion getInstancia() {
         if (instancia == null) {
             instancia = new ControladorProduccion();
@@ -39,14 +40,18 @@ public class ControladorProduccion {
         personas = new ArrayList<>();
         pesos = new ArrayList<>();
         pesosPago = new ArrayList<>();
+
         try {
             readDataFromTextFile();
         } catch (IOException e) {
-            System.out.println(e.getMessage());
+            throw new RuntimeException(e);
         } catch (GestionHuertosException e) {
-            System.out.println(e.getMessage());
+            throw new RuntimeException(e);
         }
+
     }
+
+
 
 
     public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
@@ -158,7 +163,7 @@ public class ControladorProduccion {
         }
     }
 
-    public void addPesaje(int id, Rut rutCos, int idPlan, int idCuadr, float cantKG, Calidad calidad)throws GestionHuertosException{
+    public void addPesaje(int id, Rut rutCos, int idPlan, int idCuadr, double cantKG, Calidad calidad)throws GestionHuertosException{
         if (findPesajeById(id).isPresent()){
             throw new GestionHuertosException("Ya existe un pesaje con este id");
         }
@@ -173,7 +178,7 @@ public class ControladorProduccion {
         //al encontrar cosechadorasignado valida entonces q es ese plan y esa cuadrilla
         CosechadorAsignado cs = c.getAsignacion(idCuadr,idPlan).orElseThrow(()-> new GestionHuertosException("Cosechador no asignado a la cuadrilla indicada, en el plan indicado"));
         if ((!LocalDate.now().isAfter(cs.getHasta())) && (!LocalDate.now().isBefore(cs.getDesde()))){
-            Pesaje pesaje = new Pesaje(id, (double)cantKG,calidad,LocalDateTime.now(),cs);
+            Pesaje pesaje = new Pesaje(id,cantKG,calidad,LocalDateTime.now(),cs);
             pesos.add(pesaje);
             cs.addPesajes(pesaje);
         } else {
@@ -188,24 +193,24 @@ public class ControladorProduccion {
         Cosechador c = findCosechadorByRut(rutCosechador).orElseThrow(() -> new GestionHuertosException("No existe un cosechador con el rut indicado"));
         CosechadorAsignado[] asignaciones = c.getAsignaciones();
         if (asignaciones.length == 0){
-            return 0;
+            throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");
         }
         List<Pesaje> pesajes = new ArrayList<>();
-        if (pesajes.size() == 0){
-            return 0;
-        }
         for (CosechadorAsignado cS : asignaciones ){
             Pesaje[] pesajecS = cS.getPesajes();
             for (Pesaje p : pesajecS ){
                 pesajes.add(p);
             }
         }
+        if (pesajes.size() == 0){
+            throw new GestionHuertosException("No existen pesajes para este cosechador");
+        }
         PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
         pesosPago.add(pP);
         double monto = 0;
         for (Pesaje p : pesajes ){
             p.setPago(pP);
-            monto = p.getMonto();
+            monto += p.getMonto();
         }
         return monto;
     }
@@ -244,6 +249,7 @@ public class ControladorProduccion {
 
         return lista.toArray(new String[lista.size()]);
     }
+
 
     public String[] listSupervisores() {
         if (personas.isEmpty()) {return new String[0];}
@@ -289,7 +295,7 @@ public class ControladorProduccion {
         String[] arr = new String[planes.size()];
         for (int i = 0; i < planes.size(); i++) {
             PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length + ";" + p.getCumplimientoMeta();
+            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length + ";" + Math.floor(p.getCumplimientoMeta() * 10)/ 10.0;
         }
         return arr;
     }
@@ -301,7 +307,7 @@ public class ControladorProduccion {
         String[] datos = new String[pesos.size()];
         for (int i = 0; i < pesos.size(); i++) {
             Pesaje p = pesos.get(i);
-            datos[i] = p.getId() + ";" + p.getFechaHora() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + p.getMonto() + ";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
+            datos[i] = p.getId() + ";" + p.getFechaHora().toLocalDate() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + Math.floor(p.getPrecioKg() * 10)/ 10.0 + ";" +  Math.floor(p.getMonto() * 10)/ 10.0 + ";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
         }
         return datos;
     }
@@ -421,7 +427,7 @@ public class ControladorProduccion {
                         case "addPesaje":
                             for (int i = 0; i < Integer.parseInt(opciones[1]); i++) {
                                 String[] datos = br.nextLine().split(";");
-                                addPesaje(Integer.parseInt(datos[0]), Rut.of(datos[1]), Integer.parseInt(datos[2]), Integer.parseInt(datos[3]), Float.parseFloat(datos[4]), Calidad.valueOf(datos[5]));
+                                addPesaje(Integer.parseInt(datos[0]), Rut.of(datos[1]), Integer.parseInt(datos[2]), Integer.parseInt(datos[3]), Double.parseDouble(datos[4]), Calidad.valueOf(datos[5]));
                             }
                             break;
 
@@ -436,8 +442,6 @@ public class ControladorProduccion {
         }
     }
 
-
-    //BUSCADORES
 
     private Optional<Propietario> findPropietarioByRut(Rut rut){
         for (Persona pe : personas) {

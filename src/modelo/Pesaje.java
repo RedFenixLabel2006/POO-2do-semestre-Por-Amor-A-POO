@@ -16,6 +16,7 @@ public class Pesaje {
         this.calidad = cal;
         this.fechaHora = fechaHora;
         this.cosechadorAsignado = cosechadorAsignado;
+
     }
 
     public int getId() {
@@ -35,10 +36,12 @@ public class Pesaje {
     }
 
     public double getPrecioKg() {
+
+        precioKg = cosechadorAsignado.getCuadrilla().getPlanCosecha().getPrecioBaseKilo();
         return precioKg;
     }
     public double getMonto() {
-        double total = precioKg*cantidadKg;
+        double total = getPrecioKg()*cantidadKg;
         switch (calidad) {
             case SUFICIENTE -> total *= 0.8;
             case DEFICIENTE -> total *= 0.6;

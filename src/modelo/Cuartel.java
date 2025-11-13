@@ -21,6 +21,7 @@ public class Cuartel {
         this.huerto = huerto;
         this.estadoFenologico = EstadoFenologico.REPOSO_INVERNAL; // Valor inicial
         this.planesCosecha = new ArrayList<>();
+        cultivo.addCuartel(this);
     }
 
     // Getters

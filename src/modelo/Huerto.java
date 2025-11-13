@@ -19,6 +19,7 @@ public class Huerto {
         this.ubicacion = ubicacion;
         this.propietario = propietario;
         this.cuarteles = new ArrayList<>();
+        propietario.addHuerto(this);
     }
     public String getNombre() {
         return nombre;
