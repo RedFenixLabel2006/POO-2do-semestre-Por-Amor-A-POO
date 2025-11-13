@@ -2,6 +2,7 @@ package vista;
 
 import controlador.ControladorProduccion;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -514,15 +515,12 @@ public class GestionHuertosUI {
         }else {
             System.out.println("LISTADO DE SUPERVISORES");
             System.out.println("---------------------------------------------------------------");
-            System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla");
+            System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s %-15s %-10s%n",
+                    "Rut", "Nombre", "Dirección", "email", "Profesión", "Nombre cuadrilla", "Kg pesados", "#Pjes.impagos");
             for (String s : supervisores) {
                 String[] datosS = s.split(";");
-                if (datosS[5] == null || datosS.length < 5) {
-                    datosS[5] = "S/A";
-                }
-                System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                        datosS[0], datosS[1], datosS[2], datosS[3], datosS[4], datosS[5]);
+                System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s %-15s %-10s%n",
+                        datosS[0], datosS[1], datosS[2], datosS[3], datosS[4], datosS[5], datosS[6], datosS[7]);
             }
         }
     }
@@ -534,15 +532,17 @@ public class GestionHuertosUI {
         }else {
             System.out.println("LISTADO DE COSECHADORES");
             System.out.println("---------------------------------------------------------------");
-            System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                    "Rut", "Nombre", "Dirección", "email", "Fecha nacimiento", "Nro. cuadrillas");
+            System.out.printf("%-15s %-22s %-25s %-30s %-12s %-8s %-15s %-15s%n",
+                    "Rut", "Nombre", "Dirección", "email",
+                    "Fecha Nac.", "Nro.Cuadrillas", "Monto impago $", "Monto pagado $");
             for (String c : cosechadores) {
                 String[] datos = c.split(";");
                 if (datos[5] == null) {
                     datos[5] = "0";
                 }
-                System.out.printf("%-15s %-25s %-20s %-28s %-15s %-15s%n",
-                        datos[0], datos[1], datos[2], datos[3], datos[4], datos[5]);
+                System.out.printf("%-15s %-22s %-25s %-30s %-12s %-8s %-15s %-15s%n",
+                        datos[0], datos[1], datos[2], datos[3],
+                        datos[4], datos[5], datos[6], datos[7]);
             }
         }
     }
@@ -688,11 +688,11 @@ public class GestionHuertosUI {
     }
     private String leeStringNoVacioParaRut() {
         String strNoVacio;
-        strNoVacio = sc.next();
+        strNoVacio = sc.nextLine();
         while (strNoVacio.isBlank()) {
             sc.next();
             System.out.print("String debe ser no vacío. Intente nuevamente: ");
-            strNoVacio = sc.next();
+            strNoVacio = sc.nextLine();
         }
         return strNoVacio;
     }
@@ -700,13 +700,13 @@ public class GestionHuertosUI {
     private int leeIntNoNegativo() {
         String nroNoNegativoStr;
         int nroNoNegativo;
-        nroNoNegativoStr = sc.next();
+
 
         while (true) {
             try {
+                nroNoNegativoStr = sc.nextLine().trim();
                 if (nroNoNegativoStr.isBlank()) {
                     System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
-                    nroNoNegativoStr = sc.next();
                 }
 
                 nroNoNegativo = Integer.parseInt(nroNoNegativoStr);
@@ -716,11 +716,9 @@ public class GestionHuertosUI {
                 }
 
                 System.out.print("Número debe ser no negativo. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
 
             } catch (NumberFormatException e) {
                 System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
             }
         }
     }
@@ -728,22 +726,23 @@ public class GestionHuertosUI {
     private float leeFloatNoNegativo() {
         String nroNoNegativoStr;
         float nroNoNegativo;
-        nroNoNegativoStr = sc.next();
         while (true) {
             try {
+                nroNoNegativoStr = sc.nextLine().trim();
                 if (nroNoNegativoStr.isBlank()) {
                     System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
-                    nroNoNegativoStr = sc.next();
                 }
+
                 nroNoNegativo = Float.parseFloat(nroNoNegativoStr);
+
                 if (nroNoNegativo >= 0) {
                     return nroNoNegativo;
                 }
+
                 System.out.print("Número debe ser no negativo. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
+
             } catch (NumberFormatException e) {
                 System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
             }
         }
     }
@@ -751,29 +750,29 @@ public class GestionHuertosUI {
     private double leeDoubleNoNegativo() {
         String nroNoNegativoStr;
         double nroNoNegativo;
-        nroNoNegativoStr = sc.next();
         while (true) {
             try {
+                nroNoNegativoStr = sc.nextLine().trim();
                 if (nroNoNegativoStr.isBlank()) {
                     System.out.print("Dato debe ser no vacío. Intente nuevamente: ");
-                    nroNoNegativoStr = sc.next();
                 }
+
                 nroNoNegativo = Double.parseDouble(nroNoNegativoStr);
+
                 if (nroNoNegativo >= 0) {
                     return nroNoNegativo;
                 }
+
                 System.out.print("Número debe ser no negativo. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
+
             } catch (NumberFormatException e) {
                 System.out.print("Dato contiene carácter no válido. Intente nuevamente: ");
-                nroNoNegativoStr = sc.next();
             }
         }
     }
 
     private LocalDate leeFechaValida() {
         String fechaString;
-        LocalDate fecha;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         fechaString = sc.next();
         while (true) {
@@ -783,11 +782,13 @@ public class GestionHuertosUI {
                     fechaString = sc.next();
                 }
 
-                fecha = LocalDate.parse(fechaString, formatter);
-                return fecha;
+                return LocalDate.parse(fechaString, formatter);
+
 
             } catch (DateTimeParseException e) {
                 System.out.print("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
+            } catch (DateTimeException e) {
+                System.out.println("Fecha inexistente");
             }
         }
     }

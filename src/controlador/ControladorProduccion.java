@@ -194,11 +194,13 @@ public class ControladorProduccion {
         if (asignaciones.length == 0){
             throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");
         }
+        double monto = 0;
         List<Pesaje> pesajes = new ArrayList<>();
         for (CosechadorAsignado cS : asignaciones ){
             Pesaje[] pesajecS = cS.getPesajes();
             for (Pesaje p : pesajecS ){
                 pesajes.add(p);
+                monto += p.getMonto();
             }
         }
         if (pesajes.size() == 0){
@@ -206,11 +208,6 @@ public class ControladorProduccion {
         }
         PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
         pesosPago.add(pP);
-        double monto = 0;
-        for (Pesaje p : pesajes ){
-            p.setPago(pP);
-            monto += p.getMonto();
-        }
         return monto;
     }
     public String[] listCultivos() {
@@ -322,7 +319,7 @@ public class ControladorProduccion {
         String[] datos= new String[pesajes.size()];
         for (int i = 0; i < pesajes.size(); i++) {
             Pesaje p = pesajes.get(i);
-            datos[i] = p.getId()+";"+p.getFechaHora() + ";"+ p.getCalidad()+ ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + p.getMonto() +";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
+            datos[i] = p.getId()+";"+p.getFechaHora().toLocalDate() + ";"+ p.getCalidad()+ ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + Math.floor(p.getMonto() * 10)/ 10.0 +";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
         }
         return datos;
     }
