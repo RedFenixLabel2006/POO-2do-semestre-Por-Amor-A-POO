@@ -34,7 +34,7 @@ public class GestionHuertosUI {
             System.out.println("3. Menú Planes de Cosecha");
             System.out.println("4. Menú Listados");
             System.out.println("5. Salir");
-            System.out.println("   Opción: ");
+            System.out.print("   Opción: ");
             opcion = leeIntNoNegativo();
             while (opcion > 5 || opcion < 1) {
                 System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
@@ -62,32 +62,23 @@ public class GestionHuertosUI {
             System.out.println("3. Agregar Cuarteles a Huerto");
             System.out.println("4. Cambiar Estado Cuartel");
             System.out.println("5. Volver");
-            System.out.println("   Opción: ");
+            System.out.print("   Opción: ");
             opcion = leeIntNoNegativo();
 
-            while (opcion > 5 || opcion < 1) {
-                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+            while (opcion > 5) {
+                System.out.print("Error: opcion fuera de rango, ingrese nuevamente: ");
                 opcion = leeIntNoNegativo();
 
             }
             switch (opcion){
-                case 1:
-                    creaCultivo();
-                    break;
-                case 2:
-                    creaHuerto();
-                    break;
-                case 3:
-                    agregaCuartelesAHuerto();
-                    break;
-                case 4:
-                    cambiaEstadoCuartel();
-                    break;
+                case 1: creaCultivo();break;
+                case 2: creaHuerto();break;
+                case 3: agregaCuartelesAHuerto();break;
+                case 4: cambiaEstadoCuartel();break;
                 case 5:
                     System.out.println("Volviendo al menu ...");
                     menu();
                     break;
-
             }
         } while (opcion != 5);
     }
@@ -103,32 +94,21 @@ public class GestionHuertosUI {
             System.out.println("5. Agregar Pesaje a Cosechador");
             System.out.println("6. Pagar Pesajes Impagos de Cosechador");
             System.out.println("7. Volver");
-            System.out.println("  Opción: ");
+            System.out.print("  Opción: ");
             opcion = leeIntNoNegativo();
 
-            while (opcion > 7 || opcion < 1) {
-                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+            while (opcion > 7) {
+                System.out.print("Error: opcion fuera de rango, ingrese nuevamente: ");
                 opcion = leeIntNoNegativo();
 
             }
             switch (opcion) {
-                case 1:
-                    creaPlanDeCosecha();
-                    break;
-                case 2:
-                    cambiaEstadoPlan();
-                    break;
-                case 3:
-                    agregaCuadrillasAPlan();
-                    break;
-                case 4:
-                    asignaCosechadoresAPlan();
-                    break;
-                case 5:
-                    agregaPesajeACosechador();
-                    break;
-                case 6:
-                    pagaPesajesPendientesACosechador();
+                case 1: creaPlanDeCosecha();break;
+                case 2: cambiaEstadoPlan();break;
+                case 3: agregaCuadrillasAPlan();break;
+                case 4: asignaCosechadoresAPlan();break;
+                case 5: agregaPesajeACosechador();break;
+                case 6: pagaPesajesPendientesACosechador();break;
                 case 7:
                     System.out.println("Volviendo al menu ...");
                     menu();
@@ -152,40 +132,24 @@ public class GestionHuertosUI {
             System.out.println("8. Listado Pesajes de un Cosechador");
             System.out.println("9. Listado de pagos");
             System.out.println("10. Volver");
+            System.out.print("  Opción: ");
             opcion = leeIntNoNegativo();
-            while (opcion > 10 || opcion < 1) {
-                System.out.println("Error: opcion fuera de rango, ingrese nuevamente: ");
+
+            while (opcion > 10) {
+                System.out.print("Error: opcion fuera de rango, ingrese nuevamente: ");
                 opcion = leeIntNoNegativo();
             }
 
             switch (opcion) {
-                case 1:
-                    listaPropietarios();
-                    break;
-                case 2:
-                    listaSupervisadores();
-                    break;
-                case 3:
-                    listaCosechadores();
-                    break;
-                case 4:
-                    listaCultivos();
-                    break;
-                case 5:
-                    listaHuertos();
-                    break;
-                case 6:
-                    listaPlanesCosecha();
-                    break;
-                case 7:
-                    listaPesajes();
-                    break;
-                case 8:
-                    listaPesajesCosechador();
-                    break;
-                case 9:
-                    listaPagosPesajes();
-                    break;
+                case 1: listaPropietarios();break;
+                case 2: listaSupervisadores();break;
+                case 3: listaCosechadores();break;
+                case 4: listaCultivos();break;
+                case 5: listaHuertos();break;
+                case 6: listaPlanesCosecha();break;
+                case 7: listaPesajes();break;
+                case 8: listaPesajesCosechador();break;
+                case 9: listaPagosPesajes();break;
                 case 10:
                     System.out.println("Volviendo al menu ...");
                     menu();
@@ -199,8 +163,8 @@ public class GestionHuertosUI {
            System.out.println("Creando una persona . . .");
            System.out.print("Rol persona (1=Propietario, 2=Supervisor, 3=Cosechador): ");
            int opcion = leeIntNoNegativo();
-           while (opcion>3 || opcion <1){
-               System.out.println("Error: opcion fuera de rango, ingrese nuevo: ");
+           while (opcion>3){
+               System.out.print("Error: opcion fuera de rango, ingrese nuevo: ");
                leeDoubleNoNegativo();
            }
            System.out.print("Rut: ");
@@ -235,7 +199,7 @@ public class GestionHuertosUI {
        }catch (InputMismatchException e){
            System.out.println("Error: Entrada inválida en uno o más datos de entrada");
        }catch (GestionHuertosException e){
-           System.out.println(e.getMessage());
+           System.out.println("Error: "+e.getMessage());
        }
 
     }
@@ -258,7 +222,7 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
            System.out.println("Error: Entrada inválida en uno o más datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
     }
 
@@ -280,7 +244,7 @@ public class GestionHuertosUI {
        } catch (InputMismatchException e) {
            System.out.println("Error: Entrada inválida en uno o más datos de entrada");
        } catch (GestionHuertosException e){
-           System.out.println(e.getMessage());
+           System.out.println("Error: "+e.getMessage());
        }
     }
 
@@ -339,7 +303,7 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
 
     }
@@ -373,7 +337,7 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
     }
 
@@ -401,7 +365,7 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
         }catch(GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
     }
 
@@ -427,7 +391,7 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
 
     }
@@ -458,7 +422,7 @@ public class GestionHuertosUI {
     }catch (InputMismatchException e){
         System.out.println("Error: En una o mas datos de entrada");
     }catch (GestionHuertosException e){
-        System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
     }
     }
 
@@ -492,7 +456,7 @@ public class GestionHuertosUI {
         } catch (InputMismatchException e) {
             System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
     }
 
@@ -517,14 +481,14 @@ public class GestionHuertosUI {
         }catch (InputMismatchException e){
             System.out.println("Error: En una o mas datos de entrada");
         }catch (GestionHuertosException e){
-            System.out.println(e.getMessage());
+            System.out.println("Error: "+e.getMessage());
         }
     }
 
     private void listaPropietarios() {
         String[] propietarios = ControlProduccion.listPropietarios();
         if(propietarios.length == 0){
-            System.out.println("Error: No se encontro propietarios registrados");
+            System.out.println("No se encontro propietarios registrados");
         }else {
 
             System.out.println("LISTADO DE PROPIETARIOS");
@@ -545,7 +509,7 @@ public class GestionHuertosUI {
     private void listaSupervisadores() {
         String[] supervisores = ControlProduccion.listSupervisores();
         if(supervisores.length == 0){
-            System.out.println("Error: No se encontro supervisores registrados");
+            System.out.println("No se encontro supervisores registrados");
 
         }else {
             System.out.println("LISTADO DE SUPERVISORES");
@@ -566,7 +530,7 @@ public class GestionHuertosUI {
     private void listaCosechadores() {
         String[] cosechadores = ControlProduccion.listCosechadores();
         if(cosechadores.length == 0){
-            System.out.println("Error: No se encontro cosechadores registrados");
+            System.out.println("No se encontro cosechadores registrados");
         }else {
             System.out.println("LISTADO DE COSECHADORES");
             System.out.println("---------------------------------------------------------------");
@@ -688,7 +652,7 @@ public class GestionHuertosUI {
             }
 
         } catch (NullPointerException e){
-            System.out.println("Lista con null");
+            System.out.println("Error: La lista presenta datos nulos");
         } catch (GestionHuertosException e){
             System.out.println("Error: "+e.getMessage());
         }
