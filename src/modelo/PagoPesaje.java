@@ -13,6 +13,9 @@ public class PagoPesaje {
         this.id = id;
         this.fecha = fecha;
         this.pesajes = pesaje;
+        for (Pesaje p : pesajes) {
+            p.setPago(this);
+        }
     }
 
     public int getId() {
