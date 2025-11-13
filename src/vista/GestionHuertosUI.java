@@ -123,7 +123,7 @@ public class GestionHuertosUI {
     }
 
     private void menuListados() throws GestionHuertosException {
-        int opcion = 0;
+        int opcion;
         do {
             System.out.println("\n>>> SUBMENU LISTADOS <<<\n");
             System.out.println("1. Listado de Propietarios");
@@ -169,7 +169,7 @@ public class GestionHuertosUI {
             int opcion = leeIntNoNegativo();
             while (opcion>3){
                 System.out.print("Error: opcion fuera de rango, ingrese nuevo: ");
-                leeDoubleNoNegativo();
+                opcion = leeIntNoNegativo();
             }
             System.out.print("Rut: ");
             Rut rut =  Rut.of(leeStringNoVacio());
@@ -417,7 +417,7 @@ public class GestionHuertosUI {
                 System.out.println("Fecha de termino asignacion (dd/mm/yyyy): ");
                 LocalDate fechaTerminoAsignacion = leeFechaValida();
                 System.out.println("Meta (Kilos): ");
-                Double metaKilos = leeDoubleNoNegativo();
+                double metaKilos = leeDoubleNoNegativo();
                 System.out.println("Rut cosechador: ");
                 Rut rut = Rut.of(leeStringNoVacio());
                 ControlProduccion.addCosechadorToCuadrilla(idPlan, idCuadrilla, fechaInicioAsignacion, fechaTerminoAsignacion, metaKilos, rut);
