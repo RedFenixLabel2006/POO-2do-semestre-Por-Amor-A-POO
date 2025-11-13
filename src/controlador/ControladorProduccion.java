@@ -55,7 +55,6 @@ public class ControladorProduccion {
 
 
     public void createPropietario(Rut rut, String nombre, String email, String dirParticular, String dirComercial)throws GestionHuertosException{
-
         if (findPropietarioByRut(rut).isEmpty()) {
             personas.add(new Propietario(rut,nombre,email,dirParticular,dirComercial));
         } else {
@@ -302,7 +301,6 @@ public class ControladorProduccion {
 
 
     public String[] listPesajes(){
-        System.out.println(pesos.size());
         if (pesos.isEmpty()) return new String[0];
         String[] datos = new String[pesos.size()];
         for (int i = 0; i < pesos.size(); i++) {
