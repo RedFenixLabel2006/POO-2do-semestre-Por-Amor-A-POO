@@ -767,14 +767,14 @@ public class GestionHuertosUI {
         while (true) {
             try {
                 fechaString = leeStringNoVacio();
-
-                return LocalDate.parse(fechaString, formatter);
-
+                if (fechaString.matches("^\\d{2}/\\d{2}/\\d{4}$")){
+                    return LocalDate.parse(fechaString, formatter);
+                } else {
+                    System.out.println("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
+                }
 
             } catch (DateTimeParseException e) {
-                System.out.print("Dato contiene formato no válido (use dd/MM/yyyy). Intente nuevamente: ");
-            } catch (DateTimeException e) {
-                System.out.println("Fecha inexistente");
+                System.out.print("Fecha inexistente. Intente nuevamente:");
             }
         }
     }
