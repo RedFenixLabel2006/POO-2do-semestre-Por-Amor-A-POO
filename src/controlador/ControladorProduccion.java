@@ -340,7 +340,7 @@ public class ControladorProduccion {
 
     private void readDataFromTextFile() throws IOException, GestionHuertosException {
         try {
-            Scanner br = new Scanner(new FileReader("src/datosInicio.txt"));
+            Scanner br = new Scanner(new FileReader("src/InputDataGestionHuertos.txt"));
             String linea = "";
             while (br.hasNextLine()) {
                 linea = br.nextLine();
