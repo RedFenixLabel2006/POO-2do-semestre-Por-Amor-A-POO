@@ -60,7 +60,6 @@ public class ControladorProduccion {
         } else {
             throw new GestionHuertosException("Ya existe un Propietario con este rut");
         }
-
     }
 
     public void createSupervisor(Rut rut, String nombre, String email, String direccion, String profesion) throws GestionHuertosException{
@@ -93,7 +92,6 @@ public class ControladorProduccion {
 
      if (findHuertoByNombre(nombre).isPresent()){throw new GestionHuertosException("No se puede crear huerto con el mismo nombre");}
      Propietario p = findPropietarioByRut(rutPropietario).orElseThrow(()-> new GestionHuertosException("No existe propietario con este Rut"));
-
      huertos.add(new Huerto(nombre,superficie,ubicacion,p));
     }
 
@@ -113,27 +111,20 @@ public class ControladorProduccion {
     }
 
     public void createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ) throws GestionHuertosException{
-        if (findPlanCosechaById(idPlan).isPresent()){
-            throw new GestionHuertosException("Ya existe un plan con este id");
-        }
+        if (findPlanCosechaById(idPlan).isPresent()){throw new GestionHuertosException("Ya existe un plan con este id");}
         Huerto h = findHuertoByNombre(nomHuerto).orElseThrow(() -> new GestionHuertosException("No exise huerto con este nombre"));
         Cuartel c = h.findCuartelById(idCuartel).orElseThrow(() -> new GestionHuertosException("No existe un cuartel en este huerto con dicho id"));
 
         PlanCosecha p = new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,c);
         planes.add(p);
 
-        //control tiene todos los planes cosecha asi q no es necesario q addplancosecha valide si ya lo tiene dado q se
-        //esta creando, entonces si no esta creado tampoco puede estar agregado
-        //nota dos: yo mismo hice esto y ni recuerdo pq tengo qrevisra pero voy a avanzar mejor
-        //nota tres mientras mas lo miro mas me confundo FDJKLSDFJKL, si pueden diganme ustedes q onda
-        c.addPlanCosecha(p);
     }
 
 
     public void changeEstadoPlan(int idplan, EstadoPlan estado) throws GestionHuertosException{
         //sin documentacion, me guiare solo por excepciones
         PlanCosecha p  = findPlanCosechaById(idplan).orElseThrow(() -> new GestionHuertosException("No existe plan con este id"));
-        if (p.setEstado(estado) == false){
+        if (!p.setEstado(estado)){
             throw new GestionHuertosException("No se puede pasar el estado actual al nuevo");
         }
     }
@@ -243,7 +234,7 @@ public class ControladorProduccion {
             }
         }
 
-        return lista.toArray(new String[lista.size()]);
+        return lista.toArray(new String[0]);
     }
 
 
@@ -265,7 +256,7 @@ public class ControladorProduccion {
             }
         }
 
-        return lista.toArray(new String[lista.size()]);
+        return lista.toArray(new String[0]);
     }
 
     public String[] listCosechadores() {
@@ -283,7 +274,7 @@ public class ControladorProduccion {
             }
         }
 
-        return lista.toArray(new String[lista.size()]);
+        return lista.toArray(new String[0]);
     }
 
     public String[] listPlanesCosecha() {
@@ -325,7 +316,7 @@ public class ControladorProduccion {
     }
 
     public String[] listPagosPesajes(){
-        if (pesosPago.size() == 0){
+        if (pesosPago.isEmpty()){
             return new String[0];
         }
         String[] datos = new String[pesosPago.size()];
@@ -439,75 +430,45 @@ public class ControladorProduccion {
 
 
     private Optional<Propietario> findPropietarioByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Propietario) {
-                return Optional.of((Propietario) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream().filter(pe -> pe instanceof Propietario).map(pe -> (Propietario) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Cosechador> findCosechadorByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Cosechador) {
-                return Optional.of((Cosechador) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream()
+                .filter(pe -> pe instanceof Cosechador)
+                .map(pe -> (Cosechador) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Supervisor> findSupervisorByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Supervisor) {
-                return Optional.of((Supervisor) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream()
+                .filter(pe -> pe instanceof Supervisor)
+                .map(pe -> (Supervisor) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Cultivo> findCultivoById(int id){
-        for (Cultivo c : cultivos){
-            if (id == (c.getId())){
-                return Optional.of(c);
-            }
-        }
-        return  Optional.empty();
+        return cultivos.stream().filter(c -> c.getId() == id).findFirst();
     }
 
     private Optional<Huerto> findHuertoByNombre(String nombre){
-        for (Huerto h : huertos){
-            if (nombre.equals(h.getNombre())){
-                return Optional.of(h);
-            }
-        }
-        return  Optional.empty();
+        return huertos.stream().filter(h -> h.getNombre().equals(nombre)).findFirst();
     }
 
     private Optional <PlanCosecha> findPlanCosechaById(int id){
-        for (PlanCosecha p : planes){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return planes.stream().filter(p -> p.getId() == id).findFirst();
     }
 
     private Optional <Pesaje> findPesajeById(int id){
-        for (Pesaje p : pesos){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return pesos.stream().filter(p -> p.getId() == id).findFirst();
     }
 
     private Optional <PagoPesaje> findPagoPesajeById(int id){
-        for (PagoPesaje p : pesosPago){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return pesosPago.stream().filter(p -> p.getId() == id).findFirst();
     }
 
 }
