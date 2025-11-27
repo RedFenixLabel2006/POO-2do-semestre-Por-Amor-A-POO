@@ -31,7 +31,6 @@ public class PlanCosecha {
         this.precioBaseKilo = precio;
         estado = EstadoPlan.PLANIFICADO;
         this.cuartel = cuartel;
-        cuartel.addPlanCosecha(this);
     }
 
     public int getId() {return id;}
