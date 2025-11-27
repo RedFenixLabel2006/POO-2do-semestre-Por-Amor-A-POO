@@ -7,15 +7,13 @@ import java.util.List;
 public class PagoPesaje {
     private int id;
     private LocalDate fecha;
-    private List<Pesaje> pesajes = new ArrayList<>();
+    private List<Pesaje> pesajes;
 
     public PagoPesaje(int id, LocalDate fecha,  List<Pesaje> pesaje) {
         this.id = id;
         this.fecha = fecha;
         this.pesajes = pesaje;
-        for (Pesaje p : pesajes) {
-            p.setPago(this);
-        }
+        pesajes.forEach(p -> p.setPago(this));
     }
 
     public int getId() {
@@ -26,13 +24,9 @@ public class PagoPesaje {
         return fecha;
     }
     public double getMonto(){
-        double monto = 0;
-        for(Pesaje p: pesajes){
-            monto += p.getMonto();
-        }
-        return monto;
+        return pesajes.stream().mapToDouble(Pesaje::getMonto).sum();
     }
     public Pesaje[] getPesajes(){
-        return pesajes.toArray(new Pesaje[pesajes.size()]);
+        return pesajes.toArray(new Pesaje[0]);
     }
 }

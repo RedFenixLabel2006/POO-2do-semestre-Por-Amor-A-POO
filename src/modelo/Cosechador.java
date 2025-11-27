@@ -36,26 +36,15 @@ public class Cosechador extends Persona {
     }
 
     public Cuadrilla[] getCuadrillas() {
-        Cuadrilla[] cuad = new Cuadrilla[asignaciones.size()];
-        for (int i = 0; i < asignaciones.size(); i++) {
-            cuad[i] = asignaciones.get(i).getCuadrilla();
-        }
-        return cuad;
+        return asignaciones.stream()
+                .map(CosechadorAsignado::getCuadrilla)
+                .toArray(Cuadrilla[]::new);
     }
 
     public Optional<CosechadorAsignado> getAsignacion(int idCuad, int idPlan){
-        for (CosechadorAsignado cosAsignado : asignaciones) {
-            Cuadrilla c = cosAsignado.getCuadrilla();
-            if (c.getId() == idCuad){
-                if (c.getPlanCosecha().getId() == idPlan){
-                    return Optional.of(cosAsignado);
-                }
-            }
-        }
-        return Optional.empty();
+        return asignaciones.stream().filter(ca -> ca.getCuadrilla().getId() == idCuad).filter(ca -> ca.getCuadrilla().getPlanCosecha().getId() == idPlan).findFirst();
     }
     public CosechadorAsignado[] getAsignaciones(){
-        if (asignaciones.size() == 0) return new CosechadorAsignado[0];
         return asignaciones.toArray(new CosechadorAsignado[0]);
     }
 }

@@ -47,25 +47,21 @@ public class Huerto {
         if (findCuartelById(id).isPresent()) {
             throw new GestionHuertosException("Ya existe un cuartel con este id en este huerto");
         }
-        float s = 0;
-        for (Cuartel c : cuarteles) {
-            s += c.getSuperficie();
-        }
+        // idea original se cambio por las perdidas de transformacion
+        // float s = (float) cuarteles.stream().mapToDouble(Cuartel::getSuperficie).sum();
+
+        float s = cuarteles.stream().map(Cuartel::getSuperficie).reduce(0f, Float::sum);
+
         if (s+superficie > this.superficie) {
             throw new GestionHuertosException("Cuartel excede el tamanio restante de huerto");
         }
         cuarteles.add(new Cuartel(id,superficie,cultivo, this));
     }
     public Optional<Cuartel> getCuartelById(int id){
-        for(Cuartel c : cuarteles){
-            if(c.getId() == id){
-                return Optional.of(c);
-            }
-        }
-        return Optional.empty();
+        return cuarteles.stream().filter(c -> c.getId() == id).findFirst();
     }
     public Cuartel[] getCuarteles(){
-        return  cuarteles.toArray(new Cuartel[cuarteles.size()]);
+        return  cuarteles.toArray(new Cuartel[0]);
     }
 
     public void setEstadoCuartel(int id, EstadoFenologico estado)throws GestionHuertosException{
@@ -77,11 +73,7 @@ public class Huerto {
     }
 
     public Optional<Cuartel> findCuartelById(int id) {
-        for(Cuartel c : cuarteles){
-            if(c.getId() == id){
-                return Optional.of(c);
-            }
-        }
-        return Optional.empty();
+        return cuarteles.stream().filter(c -> c.getId() == id).findFirst();
     }
+
 }
