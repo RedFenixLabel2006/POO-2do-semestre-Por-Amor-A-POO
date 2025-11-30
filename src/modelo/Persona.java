@@ -1,7 +1,9 @@
 package modelo;
 import utilidades.*;
 
-public abstract class Persona {
+import java.io.Serializable;
+
+public abstract class Persona implements Serializable {
     private Rut rut;
     private String nombre;
     private String email;

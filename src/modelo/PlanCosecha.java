@@ -3,12 +3,13 @@ package modelo;
 import utilidades.EstadoPlan;
 import utilidades.GestionHuertosException;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
 
 
-public class PlanCosecha {
+public class PlanCosecha implements Serializable {
 
     private int id;
     private String nombre;

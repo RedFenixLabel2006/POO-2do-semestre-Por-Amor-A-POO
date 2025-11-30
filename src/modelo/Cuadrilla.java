@@ -3,11 +3,12 @@ package modelo;
 import utilidades.GestionHuertosException;
 import utilidades.Rut;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
 
-public class Cuadrilla {
+public class Cuadrilla implements Serializable {
     private int id;
     private String nombre;
     public static int maximoCosechadores;
