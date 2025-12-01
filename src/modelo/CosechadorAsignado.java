@@ -23,7 +23,7 @@ public class CosechadorAsignado {
         this.cuadrilla = cuadrilla;
         this.cosechador = cosechador;
         pesajes = new ArrayList<>();
-        this.cuadrilla.addCosechador(desde,hasta,meta,cosechador);
+
         this.cosechador.addCuadrilla(this);
     }
 

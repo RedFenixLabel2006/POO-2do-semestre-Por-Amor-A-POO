@@ -46,7 +46,7 @@ public class ControladorProduccion {
         } catch (IOException e) {
             throw new RuntimeException(e);
         } catch (GestionHuertosException e) {
-            throw new RuntimeException(e);
+            System.out.println(e.getMessage());;
         }
 
     }
@@ -203,60 +203,56 @@ public class ControladorProduccion {
     }
     public String[] listCultivos() {
         if (cultivos.isEmpty()) return new String[0];
-        String[] arr = new String[cultivos.size()];
-        for (int i = 0; i < cultivos.size(); i++) {
-            Cultivo c = cultivos.get(i);
-            arr[i] = c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento() + ";"+c.getCuarteles().length;
-        }
-        return arr;
+        return cultivos.stream().sorted((Comparator.comparing(Cultivo::getEspecie)).thenComparing(Cultivo::getVariedad)).map(c -> c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento() + ";"+c.getCuarteles().length).toArray(String[]::new);
     }
 
 
     public String[] listHuertos() {
         if (huertos.isEmpty()) return new String[0];
-        String[] arr = new String[huertos.size()];
-        for (int i = 0; i < huertos.size(); i++) {
-            Huerto h = huertos.get(i);
-            arr[i] = h.getNombre() + ";" + h.getSuperficie() + ";" + h.getUbicacion() +";"+ h.getPropietario().getRut() + ";"+h.getPropietario().getNombre() +";"+ h.getCuarteles().length;
-        }
-        return arr;
+        return huertos.stream().map(h -> h.getNombre() + ";" +
+                h.getSuperficie() + ";" +
+                h.getUbicacion() +";"+
+                h.getPropietario().getRut() + ";"+
+                h.getPropietario().getNombre() +";"+
+                h.getCuarteles().length).toArray(String[]::new);
     }
 
 
     public String[] listPropietarios() {
         if (personas.isEmpty()) {return new String[0];}
-
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Propietario){
-                Propietario p = (Propietario) persona;
-                lista.add(p.getRut() + ";" + p.getNombre() + ";" + p.getDireccion() + ";" + p.getEmail() + ";"+ p.getDirComercial()+ ";" + p.getHuertos().length);
-            }
-        }
-
-        return lista.toArray(new String[0]);
+        return personas.stream().filter(Propietario.class::isInstance).sorted(Comparator.comparing(Persona::getNombre)).map(p ->
+                        p.getRut() + "; " +
+                        p.getNombre() + "; " +
+                        p.getDireccion() + "; " +
+                        p.getEmail() + "; "+
+                        ((Propietario) p).getDirComercial()+ "; " +
+                        ((Propietario) p).getHuertos().length
+                )
+                .toArray(String[]::new);
     }
 
 
     public String[] listSupervisores() {
         if (personas.isEmpty()) {return new String[0];}
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Supervisor){
-                Supervisor s = (Supervisor) persona;
-                if (s.getCuadrilla() != null){
-                    int x = 0;
-                    for (CosechadorAsignado cS : s.getCuadrilla().getAsignaciones()){
-                        x += cS.getNroPesajesImpagos();
-                    }
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + s.getCuadrilla().getNombre() + ";"+s.getCuadrilla().getKilosPesados() + ";" + x);
-                }else {
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + "N/A" + ";"+ "0"+ ";" + "0");
-                }
-            }
-        }
+        return personas.stream().filter(Supervisor.class::isInstance).map(Supervisor.class::cast).sorted(Comparator.comparingDouble(
+                        s -> s.getCuadrilla() != null ? s.getCuadrilla().getKilosPesados() : 0.0).reversed())
+                    .map(s -> {
+                    if (s.getCuadrilla() != null) {
+                        int impagos = Arrays.stream(s.getCuadrilla().getAsignaciones())
+                                .mapToInt(CosechadorAsignado::getNroPesajesImpagos)
+                                .sum();
 
-        return lista.toArray(new String[0]);
+                        return s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";"
+                                + s.getEmail() + ";" + s.getProfesion() + ";"
+                                + s.getCuadrilla().getNombre() + ";"
+                                + s.getCuadrilla().getKilosPesados() + ";" + impagos;
+                    }
+
+                    return s.getRut() + "; " + s.getNombre() + "; " + s.getDireccion() + "; "
+                            + s.getEmail() + "; " + s.getProfesion() + "; "
+                            + "N/A; 0; 0";
+                })
+                .toArray(String[]::new);
     }
 
     public String[] listCosechadores() {
@@ -279,24 +275,37 @@ public class ControladorProduccion {
 
     public String[] listPlanesCosecha() {
         if (planes.isEmpty()) return new String[0];
-        String[] arr = new String[planes.size()];
-        for (int i = 0; i < planes.size(); i++) {
-            PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length + ";" + Math.floor(p.getCumplimientoMeta() * 10)/ 10.0;
-        }
-        return arr;
+        return planes.stream()
+                .map(plan -> plan.getId() + ";" +
+                        plan.getNombre() + "; " +
+                        plan.getInicio() + "; " +
+                        plan.getFinEstimado() + "; " +
+                        plan.getMetaKilos() + "; " +
+                        plan.getPrecioBaseKilo() + "; "+
+                        plan.getEstado() + "; " +
+                        plan.getCuartel().getId() + "; " +
+                        plan.getCuartel().getHuerto().getNombre() + "; " +
+                        plan.getCuadrillas().length + "; " +
+                        Math.floor(plan.getCumplimientoMeta() * 10)/ 10.0)
+
+                .toArray(String[]::new);
     }
 
 
-    public String[] listPesajes(){
+    public String[] listPesajes() {
         if (pesos.isEmpty()) return new String[0];
-        String[] datos = new String[pesos.size()];
-        for (int i = 0; i < pesos.size(); i++) {
-            Pesaje p = pesos.get(i);
-            datos[i] = p.getId() + ";" + p.getFechaHora().toLocalDate() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + Math.floor(p.getPrecioKg() * 10)/ 10.0 + ";" +  Math.floor(p.getMonto() * 10)/ 10.0 + ";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
-        }
-        return datos;
+        return pesos.stream()
+                .map(p -> p.getId() + ";" +
+                        p.getFechaHora().toLocalDate().toString() + ";" +
+                        p.getCosechadorAsignado().getCosechador().getRut().toString() + ";" +
+                        p.getCalidad() + ";" +
+                        p.getCantidadKg() + ";" +
+                        Math.floor(p.getPrecioKg() * 10) / 10.0 + ";" +
+                        Math.floor(p.getMonto() * 10) / 10.0 + ";" +
+                        ((p.getPagoPesaje() != null) ? p.getPagoPesaje().getFecha().toString() : "Impago"))
+                .toArray(String[]::new);
     }
+
 
     public String[] listPesajesCosechador(Rut rut)throws GestionHuertosException{
         Cosechador c = findCosechadorByRut(rut).orElseThrow(() -> new GestionHuertosException("No existe cosechador con este Rut"));

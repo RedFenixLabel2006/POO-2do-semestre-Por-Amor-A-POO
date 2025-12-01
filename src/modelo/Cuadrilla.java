@@ -5,6 +5,7 @@ import utilidades.Rut;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
 
 public class Cuadrilla {
@@ -48,18 +49,11 @@ public class Cuadrilla {
     }
 
     public Cosechador[] getCosechadores(){
-        return cosechadorAsignados.toArray(new Cosechador[cosechadorAsignados.size()]);
+        return cosechadorAsignados.stream().map(CosechadorAsignado:: getCosechador).toArray(Cosechador[]::new);
     }
 
     public double getKilosPesados(){
-        double kilosPesados = 0;
-        for (CosechadorAsignado cs: cosechadorAsignados){
-            Pesaje[] pesos = cs.getPesajes();
-            for (Pesaje p : pesos){
-                kilosPesados+= p.getCantidadKg();
-            }
-        }
-        return kilosPesados;
+        return cosechadorAsignados.stream().map(CosechadorAsignado :: getPesajes).flatMap(Arrays::stream).mapToDouble(Pesaje :: getCantidadKg).sum();
     }
 
     public CosechadorAsignado[] getAsignaciones(){
@@ -74,12 +68,10 @@ public class Cuadrilla {
         Cuadrilla.maximoCosechadores = maximoCosechadores;
     }
 
-    private Optional<Cosechador> findCosechadorByRut(Rut rut){
-        for (CosechadorAsignado cosechadorAsignado: cosechadorAsignados){
-            if (cosechadorAsignado.getCosechador().getRut().equals(rut)){
-                return Optional.of(cosechadorAsignado.getCosechador());
-            }
-        }
-        return Optional.empty();
+    private Optional<Cosechador> findCosechadorByRut(Rut rut) {
+        return cosechadorAsignados.stream().map(CosechadorAsignado::getCosechador)
+                .filter(c -> c.getRut().equals(rut))
+                .findFirst();
     }
+
 }
