@@ -1,9 +1,10 @@
 package modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import utilidades.*;
 
-public class Propietario extends Persona {
+public class Propietario extends Persona implements Serializable {
     private String direccionComercial;
     private String rutBDComercial;
     private ArrayList<Huerto> huertos;

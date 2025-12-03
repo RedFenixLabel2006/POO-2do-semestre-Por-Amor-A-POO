@@ -2,11 +2,12 @@ package modelo;
 
 import utilidades.EstadoFenologico;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 import static utilidades.EstadoFenologico.POSTCOSECHA;
 
-public class Cuartel {
+public class Cuartel implements Serializable {
     private int id;
     private float superficie;
     private EstadoFenologico estadoFenologico;
