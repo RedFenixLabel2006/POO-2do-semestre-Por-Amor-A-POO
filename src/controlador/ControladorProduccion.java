@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import utilidades.GestionHuertosException;
 
@@ -44,7 +45,7 @@ public class ControladorProduccion {
         try {
             readDataFromTextFile();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("No se encontro archivo");
         } catch (GestionHuertosException e) {
             System.out.println(e.getMessage());;
         }
@@ -234,8 +235,8 @@ public class ControladorProduccion {
 
     public String[] listSupervisores() {
         if (personas.isEmpty()) {return new String[0];}
-        return personas.stream().filter(Supervisor.class::isInstance).map(Supervisor.class::cast).sorted(Comparator.comparingDouble(
-                        s -> s.getCuadrilla() != null ? s.getCuadrilla().getKilosPesados() : 0.0).reversed())
+        List<String> temp = personas.stream().filter(Supervisor.class::isInstance).map(Supervisor.class::cast).sorted(Comparator.comparingDouble(
+                        s -> s.getCuadrilla() != null ? s.getCuadrilla().getKilosPesados() : 0.0))
                     .map(s -> {
                     if (s.getCuadrilla() != null) {
                         int impagos = Arrays.stream(s.getCuadrilla().getAsignaciones())
@@ -251,8 +252,11 @@ public class ControladorProduccion {
                     return s.getRut() + "; " + s.getNombre() + "; " + s.getDireccion() + "; "
                             + s.getEmail() + "; " + s.getProfesion() + "; "
                             + "N/A; 0; 0";
-                })
-                .toArray(String[]::new);
+                    })
+                .collect(Collectors.toList());
+
+        Collections.reverse(temp);
+        return temp.toArray(new String[0]);
     }
 
     public String[] listCosechadores() {
