@@ -22,6 +22,7 @@ public class Cuadrilla {
         this.id = id;
         nombre = nom;
         supervisor = sup;
+        sup.setCuadrilla(this);
         planCosecha = plan;
         //valor debug al no usarse aun
         maximoCosechadores = 100;

@@ -16,7 +16,7 @@ public class CosechadorAsignado {
     private ArrayList<Pesaje> pesajes;
 
     public CosechadorAsignado(LocalDate desde, LocalDate hasta, double meta,
-                              Cuadrilla cuadrilla, Cosechador cosechador) throws GestionHuertosException {
+                              Cuadrilla cuadrilla, Cosechador cosechador) {
         this.desde = desde;
         this.hasta = hasta;
         this.meta = meta;
@@ -51,7 +51,8 @@ public class CosechadorAsignado {
     }
 
     public double getCumplimientoMeta(){
-        return (pesajes.stream().mapToDouble(Pesaje::getCantidadKg).sum() * 100) / meta;
+        if (meta >0) return (pesajes.stream().mapToDouble(Pesaje::getCantidadKg).sum() * 100) / meta;
+        return 0.0;
     }
 
     public int getNroPesajesImpagos(){
