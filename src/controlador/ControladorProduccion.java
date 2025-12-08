@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import persistencia.GestionHuertosIO;
 import utilidades.GestionHuertosException;
 
 import modelo.*;
@@ -26,6 +27,8 @@ public class ControladorProduccion {
 
     private static ControladorProduccion instancia;
 
+    private GestionHuertosIO gestionIO = GestionHuertosIO.getInstance();
+
 
     public static ControladorProduccion getInstancia() {
         if (instancia == null) {
@@ -34,7 +37,7 @@ public class ControladorProduccion {
         return instancia;
     }
 
-    private ControladorProduccion(){
+    private ControladorProduccion() {
         cultivos = new ArrayList<>();
         huertos = new ArrayList<>();
         planes = new ArrayList<>();
@@ -43,11 +46,17 @@ public class ControladorProduccion {
         pesosPago = new ArrayList<>();
 
         try {
-            readDataFromTextFile();
-        } catch (IOException e) {
-            System.out.println("No se encontro archivo");
+            readSystemData();
         } catch (GestionHuertosException e) {
-            System.out.println(e.getMessage());;
+            System.out.println(e.getMessage());
+        }
+        try {
+
+            readDataFromTextFile();
+        } catch (IOException e ){
+            System.out.println(e.getMessage());
+        } catch (GestionHuertosException e) {
+            System.out.println(e.getMessage());
         }
 
     }
@@ -347,7 +356,7 @@ public class ControladorProduccion {
                 ).toArray(String[]::new);
     }
 
-    private void readDataFromTextFile() throws IOException, GestionHuertosException {
+    public void readDataFromTextFile() throws IOException, GestionHuertosException {
         try {
             Scanner br = new Scanner(new FileReader("src/InputDataGestionHuertos.txt"));
             String linea = "";
@@ -444,6 +453,24 @@ public class ControladorProduccion {
         } catch (IOException e){
             System.out.println("No se encuentra la ruta dada");
         }
+    }
+
+    public void readSystemData() throws GestionHuertosException {
+
+        cultivos.clear();
+        personas.clear();
+        planes.clear();
+        personas.addAll(Arrays.asList(gestionIO.readPersonas()));
+        planes.addAll(Arrays.asList(gestionIO.readPlanesCosecha()));
+        cultivos.addAll(Arrays.asList(gestionIO.readCultivos()));
+    }
+
+    public void saveSystemData() throws GestionHuertosException {
+
+
+        gestionIO.savePersonas(personas.toArray(new Persona[0]));
+        gestionIO.saveCultivos(cultivos.toArray(new Cultivo[0]));
+        gestionIO.savePlanesCosecha(planes.toArray(new PlanCosecha[0]));
     }
 
 
