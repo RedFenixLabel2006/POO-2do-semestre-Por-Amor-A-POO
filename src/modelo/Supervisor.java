@@ -1,7 +1,9 @@
 package modelo;
 import utilidades.*;
 
-public class Supervisor extends Persona {
+import java.io.Serializable;
+
+public class Supervisor extends Persona implements Serializable {
     private String profesion;
     private Cuadrilla cuadrilla;
     public Supervisor(Rut rut, String nombre, String email, String direccion, String profesion) {

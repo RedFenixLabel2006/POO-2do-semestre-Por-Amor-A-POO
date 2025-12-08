@@ -1,5 +1,6 @@
 package modelo;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -7,7 +8,7 @@ import java.util.Optional;
 import utilidades.Rut;
 
 
-public class Cosechador extends Persona {
+public class Cosechador extends Persona implements Serializable {
 
     private LocalDate fechaNacimiento;
 
