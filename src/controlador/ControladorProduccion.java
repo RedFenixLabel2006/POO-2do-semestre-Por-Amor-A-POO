@@ -7,7 +7,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import persistencia.GestionHuertosIO;
 import utilidades.GestionHuertosException;
 
 import modelo.*;
@@ -25,6 +27,8 @@ public class ControladorProduccion {
 
     private static ControladorProduccion instancia;
 
+    private GestionHuertosIO gestionIO = GestionHuertosIO.getInstance();
+
 
     public static ControladorProduccion getInstancia() {
         if (instancia == null) {
@@ -33,7 +37,7 @@ public class ControladorProduccion {
         return instancia;
     }
 
-    private ControladorProduccion(){
+    private ControladorProduccion() {
         cultivos = new ArrayList<>();
         huertos = new ArrayList<>();
         planes = new ArrayList<>();
@@ -42,11 +46,17 @@ public class ControladorProduccion {
         pesosPago = new ArrayList<>();
 
         try {
-            readDataFromTextFile();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            readSystemData();
         } catch (GestionHuertosException e) {
-            throw new RuntimeException(e);
+            System.out.println(e.getMessage());
+        }
+        try {
+
+            readDataFromTextFile();
+        } catch (IOException e ){
+            System.out.println(e.getMessage());
+        } catch (GestionHuertosException e) {
+            System.out.println(e.getMessage());
         }
 
     }
@@ -60,7 +70,6 @@ public class ControladorProduccion {
         } else {
             throw new GestionHuertosException("Ya existe un Propietario con este rut");
         }
-
     }
 
     public void createSupervisor(Rut rut, String nombre, String email, String direccion, String profesion) throws GestionHuertosException{
@@ -93,7 +102,6 @@ public class ControladorProduccion {
 
      if (findHuertoByNombre(nombre).isPresent()){throw new GestionHuertosException("No se puede crear huerto con el mismo nombre");}
      Propietario p = findPropietarioByRut(rutPropietario).orElseThrow(()-> new GestionHuertosException("No existe propietario con este Rut"));
-
      huertos.add(new Huerto(nombre,superficie,ubicacion,p));
     }
 
@@ -113,27 +121,20 @@ public class ControladorProduccion {
     }
 
     public void createPlanCosecha(int idPlan, String nom, LocalDate inicio, LocalDate finEstim, double meta, float precioBase, String nomHuerto, int idCuartel ) throws GestionHuertosException{
-        if (findPlanCosechaById(idPlan).isPresent()){
-            throw new GestionHuertosException("Ya existe un plan con este id");
-        }
+        if (findPlanCosechaById(idPlan).isPresent()){throw new GestionHuertosException("Ya existe un plan con este id");}
         Huerto h = findHuertoByNombre(nomHuerto).orElseThrow(() -> new GestionHuertosException("No exise huerto con este nombre"));
         Cuartel c = h.findCuartelById(idCuartel).orElseThrow(() -> new GestionHuertosException("No existe un cuartel en este huerto con dicho id"));
 
         PlanCosecha p = new PlanCosecha(idPlan,nom,inicio,finEstim,meta,precioBase,c);
         planes.add(p);
 
-        //control tiene todos los planes cosecha asi q no es necesario q addplancosecha valide si ya lo tiene dado q se
-        //esta creando, entonces si no esta creado tampoco puede estar agregado
-        //nota dos: yo mismo hice esto y ni recuerdo pq tengo qrevisra pero voy a avanzar mejor
-        //nota tres mientras mas lo miro mas me confundo FDJKLSDFJKL, si pueden diganme ustedes q onda
-        c.addPlanCosecha(p);
     }
 
 
     public void changeEstadoPlan(int idplan, EstadoPlan estado) throws GestionHuertosException{
         //sin documentacion, me guiare solo por excepciones
         PlanCosecha p  = findPlanCosechaById(idplan).orElseThrow(() -> new GestionHuertosException("No existe plan con este id"));
-        if (p.setEstado(estado) == false){
+        if (!p.setEstado(estado)){
             throw new GestionHuertosException("No se puede pasar el estado actual al nuevo");
         }
     }
@@ -190,155 +191,172 @@ public class ControladorProduccion {
             throw new GestionHuertosException("Ya existe un pago de pesaje con este id");
         }
         Cosechador c = findCosechadorByRut(rutCosechador).orElseThrow(() -> new GestionHuertosException("No existe un cosechador con el rut indicado"));
+
         CosechadorAsignado[] asignaciones = c.getAsignaciones();
-        if (asignaciones.length == 0){
-            throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");
-        }
-        double monto = 0;
-        List<Pesaje> pesajes = new ArrayList<>();
-        for (CosechadorAsignado cS : asignaciones ){
-            Pesaje[] pesajecS = cS.getPesajes();
-            for (Pesaje p : pesajecS ){
-                pesajes.add(p);
-                monto += p.getMonto();
-            }
-        }
-        if (pesajes.size() == 0){
-            throw new GestionHuertosException("No existen pesajes para este cosechador");
-        }
-        PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
-        pesosPago.add(pP);
-        return monto;
+
+        if (asignaciones.length == 0){throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");}
+
+
+        List<Pesaje> pesajes = Arrays.stream(c.getAsignaciones()).flatMap(ca -> Arrays.stream(ca.getPesajes())).toList();
+
+        if (pesajes.isEmpty()){throw new GestionHuertosException("No existen pesajes para este cosechador");}
+
+        pesosPago.add(new PagoPesaje(id, LocalDate.now(), pesajes));
+        return pesajes.stream().mapToDouble(Pesaje::getMonto).sum();
     }
     public String[] listCultivos() {
         if (cultivos.isEmpty()) return new String[0];
-        String[] arr = new String[cultivos.size()];
-        for (int i = 0; i < cultivos.size(); i++) {
-            Cultivo c = cultivos.get(i);
-            arr[i] = c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento() + ";"+c.getCuarteles().length;
-        }
-        return arr;
+        return cultivos.stream().sorted((Comparator.comparing(Cultivo::getEspecie)).thenComparing(Cultivo::getVariedad)).map(c -> c.getId() + ";" + c.getEspecie() + ";" + c.getVariedad() + ";" + c.getRendimiento() + ";"+c.getCuarteles().length).toArray(String[]::new);
     }
 
 
     public String[] listHuertos() {
         if (huertos.isEmpty()) return new String[0];
-        String[] arr = new String[huertos.size()];
-        for (int i = 0; i < huertos.size(); i++) {
-            Huerto h = huertos.get(i);
-            arr[i] = h.getNombre() + ";" + h.getSuperficie() + ";" + h.getUbicacion() +";"+ h.getPropietario().getRut() + ";"+h.getPropietario().getNombre() +";"+ h.getCuarteles().length;
-        }
-        return arr;
+        return huertos.stream().map(h -> h.getNombre() + ";" +
+                h.getSuperficie() + ";" +
+                h.getUbicacion() +";"+
+                h.getPropietario().getRut() + ";"+
+                h.getPropietario().getNombre() +";"+
+                h.getCuarteles().length).toArray(String[]::new);
     }
 
 
     public String[] listPropietarios() {
         if (personas.isEmpty()) {return new String[0];}
-
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Propietario){
-                Propietario p = (Propietario) persona;
-                lista.add(p.getRut() + ";" + p.getNombre() + ";" + p.getDireccion() + ";" + p.getEmail() + ";"+ p.getDirComercial()+ ";" + p.getHuertos().length);
-            }
-        }
-
-        return lista.toArray(new String[lista.size()]);
+        return personas.stream().filter(Propietario.class::isInstance).sorted(Comparator.comparing(Persona::getNombre)).map(p ->
+                        p.getRut() + "; " +
+                        p.getNombre() + "; " +
+                        p.getDireccion() + "; " +
+                        p.getEmail() + "; "+
+                        ((Propietario) p).getDirComercial()+ "; " +
+                        ((Propietario) p).getHuertos().length
+                )
+                .toArray(String[]::new);
     }
 
 
     public String[] listSupervisores() {
         if (personas.isEmpty()) {return new String[0];}
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Supervisor){
-                Supervisor s = (Supervisor) persona;
-                if (s.getCuadrilla() != null){
-                    int x = 0;
-                    for (CosechadorAsignado cS : s.getCuadrilla().getAsignaciones()){
-                        x += cS.getNroPesajesImpagos();
-                    }
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + s.getCuadrilla().getNombre() + ";"+s.getCuadrilla().getKilosPesados() + ";" + x);
-                }else {
-                    lista.add(s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";" + s.getEmail() + ";" + s.getProfesion() + ";" + "N/A" + ";"+ "0"+ ";" + "0");
-                }
-            }
-        }
+        List<String> temp = personas.stream().filter(Supervisor.class::isInstance).map(Supervisor.class::cast).sorted(Comparator.comparingDouble(
+                        s -> s.getCuadrilla() != null ? s.getCuadrilla().getKilosPesados() : 0.0))
+                    .map(s -> {
+                    if (s.getCuadrilla() != null) {
+                        int impagos = Arrays.stream(s.getCuadrilla().getAsignaciones())
+                                .mapToInt(CosechadorAsignado::getNroPesajesImpagos)
+                                .sum();
 
-        return lista.toArray(new String[lista.size()]);
+                        return s.getRut() + ";" + s.getNombre() + ";" + s.getDireccion() + ";"
+                                + s.getEmail() + ";" + s.getProfesion() + ";"
+                                + s.getCuadrilla().getNombre() + ";"
+                                + s.getCuadrilla().getKilosPesados() + ";" + impagos;
+                    }
+
+                    return s.getRut() + "; " + s.getNombre() + "; " + s.getDireccion() + "; "
+                            + s.getEmail() + "; " + s.getProfesion() + "; "
+                            + "N/A; 0; 0";
+                    })
+                .collect(Collectors.toList());
+
+        Collections.reverse(temp);
+        return temp.toArray(new String[0]);
     }
 
     public String[] listCosechadores() {
         if (personas.isEmpty()) {return new String[0];}
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Cosechador){
-                Cosechador c = (Cosechador) persona;
-                double x=0,y = 0;
-                for (CosechadorAsignado cs : c.getAsignaciones()){
-                    x+= cs.getMontoPesajesImpagos();
-                    y+= cs.getMontoPesajesPagos();
-                }
-                lista.add(c.getRut() + ";" + c.getNombre() + ";"  + c.getDireccion() + ";" + c.getEmail() + ";" + c.getFechaNacimiento() + ";"+ c.getCuadrillas().length + ";" + x+ ";" + y);
-            }
-        }
+            return personas.stream()
+                    .filter(Cosechador.class::isInstance)
+                    .map(Cosechador.class::cast)
+                    .sorted(Comparator.comparingDouble(c -> Arrays.stream(((Cosechador)c).getAsignaciones())
+                                    .mapToDouble(CosechadorAsignado::getMontoPesajesImpagos).sum()).reversed())
 
-        return lista.toArray(new String[lista.size()]);
+                    .map(c -> {
+
+                        double imp = Arrays.stream(c.getAsignaciones())
+                                .mapToDouble(CosechadorAsignado::getMontoPesajesImpagos)
+                                .sum();
+                        double pag = Arrays.stream(c.getAsignaciones())
+                                .mapToDouble(CosechadorAsignado::getMontoPesajesPagos)
+                                .sum();
+
+                        return c.getRut() + "; " +
+                                c.getNombre() + "; " +
+                                c.getDireccion() + "; " +
+                                c.getEmail() + "; " +
+                                c.getFechaNacimiento() + "; " +
+                                c.getCuadrillas().length + "; " +
+                                imp + "; " +
+                                pag;
+                    })
+
+                    .toArray(String[]::new);
+
     }
 
     public String[] listPlanesCosecha() {
         if (planes.isEmpty()) return new String[0];
-        String[] arr = new String[planes.size()];
-        for (int i = 0; i < planes.size(); i++) {
-            PlanCosecha p = planes.get(i);
-            arr[i] = p.getId() + ";" + p.getNombre() + ";" + p.getInicio() + ";" + p.getFinEstimado() + ";" + p.getMetaKilos() + ";" + p.getPrecioBaseKilo() + ";" + p.getEstado() + ";" + p.getCuartel().getId() + ";" + p.getCuartel().getHuerto().getNombre() + ";" + p.getCuadrillas().length + ";" + Math.floor(p.getCumplimientoMeta() * 10)/ 10.0;
-        }
-        return arr;
+        return planes.stream().sorted(Comparator
+                .comparing((PlanCosecha p) -> p.getCuartel().getCultivo().getEspecie())
+                .thenComparing(p -> p.getCuartel().getCultivo().getVariedad())
+                ).map(plan -> plan.getId() + ";" +
+                        plan.getNombre() + "; " +
+                        plan.getInicio() + "; " +
+                        plan.getFinEstimado() + "; " +
+                        plan.getMetaKilos() + "; " +
+                        plan.getPrecioBaseKilo() + "; "+
+                        plan.getEstado() + "; " +
+                        plan.getCuartel().getId() + "; " +
+                        plan.getCuartel().getHuerto().getNombre() + "; " +
+                        plan.getCuadrillas().length + "; " +
+                        Math.floor(plan.getCumplimientoMeta() * 10)/ 10.0)
+
+                .toArray(String[]::new);
     }
 
 
-    public String[] listPesajes(){
+    public String[] listPesajes() {
         if (pesos.isEmpty()) return new String[0];
-        String[] datos = new String[pesos.size()];
-        for (int i = 0; i < pesos.size(); i++) {
-            Pesaje p = pesos.get(i);
-            datos[i] = p.getId() + ";" + p.getFechaHora().toLocalDate() + ";" + p.getCosechadorAsignado().getCosechador().getRut() + ";" + p.getCalidad() + ";" + p.getCantidadKg() + ";" + Math.floor(p.getPrecioKg() * 10)/ 10.0 + ";" +  Math.floor(p.getMonto() * 10)/ 10.0 + ";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
-        }
-        return datos;
+        return pesos.stream()
+                .map(p -> p.getId() + ";" +
+                        p.getFechaHora().toLocalDate().toString() + ";" +
+                        p.getCosechadorAsignado().getCosechador().getRut().toString() + ";" +
+                        p.getCalidad() + ";" +
+                        p.getCantidadKg() + ";" +
+                        Math.floor(p.getPrecioKg() * 10) / 10.0 + ";" +
+                        Math.floor(p.getMonto() * 10) / 10.0 + ";" +
+                        ((p.getPagoPesaje() != null) ? p.getPagoPesaje().getFecha().toString() : "Impago"))
+                .toArray(String[]::new);
     }
+
 
     public String[] listPesajesCosechador(Rut rut)throws GestionHuertosException{
         Cosechador c = findCosechadorByRut(rut).orElseThrow(() -> new GestionHuertosException("No existe cosechador con este Rut"));
-        CosechadorAsignado[] cAsignaciones = c.getAsignaciones();
-        if (cAsignaciones.length == 0) { throw new GestionHuertosException("Cosechador no posee alguna asignacion a una cuadrilla"); }
-        //al no ser todos los pesajes no puedo usar pesajes.size dado que entonces tendre varias posiciones null
-        List<Pesaje> pesajes = new ArrayList<>();
-        for (CosechadorAsignado cAsignado : cAsignaciones) {
-            pesajes.addAll(Arrays.asList(cAsignado.getPesajes()));
-        }
-        String[] datos= new String[pesajes.size()];
-        for (int i = 0; i < pesajes.size(); i++) {
-            Pesaje p = pesajes.get(i);
-            datos[i] = p.getId()+";"+p.getFechaHora().toLocalDate() + ";"+ p.getCalidad()+ ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + Math.floor(p.getMonto() * 10)/ 10.0 +";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
-        }
-        return datos;
+        if (c.getAsignaciones().length == 0){throw new GestionHuertosException("Cosechador no posee alguna asignacion a una cuadrilla");}
+
+        return pesos.stream().filter(p -> p.getCosechadorAsignado().getCosechador().getRut().equals(rut)).map(p ->
+            p.getId()+";"+
+                    p.getFechaHora().toLocalDate() + ";"+
+                    p.getCalidad()+ ";" +
+                    p.getCantidadKg() + ";" +
+                    p.getPrecioKg() + ";" +
+                    Math.floor(p.getMonto() * 10)/ 10.0 +";" +
+                    (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago")
+        ).toArray(String[]::new);
     }
 
     public String[] listPagosPesajes(){
-        if (pesosPago.size() == 0){
-            return new String[0];
-        }
-        String[] datos = new String[pesosPago.size()];
-        for (int i = 0; i<pesosPago.size(); i++){
-            PagoPesaje p = pesosPago.get(i);
-            Rut rut = (p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut());
-
-            datos[i] = p.getId() + ";" + p.getFecha() + ";" + p.getMonto() + ";" + p.getPesajes().length + ";" + rut;
-        }
-        return datos;
+        if (pesosPago.isEmpty()){return new String[0];}
+        return pesosPago.stream().map(p ->
+                p.getId() + "; " +
+                        p.getFecha() + "; " +
+                        p.getMonto() + "; " +
+                        p.getPesajes().length + "; " +
+                        //[0] toma el primer pesaje, ya que siempre existira y saca el rut indicado, dado que todos los pesajes
+                        //corresponden a un mismo pago pesaje el rut es igual para todos
+                        p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut()
+                ).toArray(String[]::new);
     }
 
-    private void readDataFromTextFile() throws IOException, GestionHuertosException {
+    public void readDataFromTextFile() throws IOException, GestionHuertosException {
         try {
             Scanner br = new Scanner(new FileReader("src/InputDataGestionHuertos.txt"));
             String linea = "";
@@ -437,77 +455,65 @@ public class ControladorProduccion {
         }
     }
 
+    public void readSystemData() throws GestionHuertosException {
+
+        cultivos.clear();
+        personas.clear();
+        planes.clear();
+        personas.addAll(Arrays.asList(gestionIO.readPersonas()));
+        planes.addAll(Arrays.asList(gestionIO.readPlanesCosecha()));
+        cultivos.addAll(Arrays.asList(gestionIO.readCultivos()));
+    }
+
+    public void saveSystemData() throws GestionHuertosException {
+
+
+        gestionIO.savePersonas(personas.toArray(new Persona[0]));
+        gestionIO.saveCultivos(cultivos.toArray(new Cultivo[0]));
+        gestionIO.savePlanesCosecha(planes.toArray(new PlanCosecha[0]));
+    }
+
 
     private Optional<Propietario> findPropietarioByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Propietario) {
-                return Optional.of((Propietario) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream().filter(pe -> pe instanceof Propietario).map(pe -> (Propietario) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Cosechador> findCosechadorByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Cosechador) {
-                return Optional.of((Cosechador) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream()
+                .filter(pe -> pe instanceof Cosechador)
+                .map(pe -> (Cosechador) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Supervisor> findSupervisorByRut(Rut rut){
-        for (Persona pe : personas) {
-            if (pe.getRut().equals(rut) && pe instanceof Supervisor) {
-                return Optional.of((Supervisor) pe);
-            }
-        }
-        return Optional.empty();
+        return personas.stream()
+                .filter(pe -> pe instanceof Supervisor)
+                .map(pe -> (Supervisor) pe)
+                .filter(pr -> pr.getRut().equals(rut))
+                .findFirst();
     }
 
     private Optional<Cultivo> findCultivoById(int id){
-        for (Cultivo c : cultivos){
-            if (id == (c.getId())){
-                return Optional.of(c);
-            }
-        }
-        return  Optional.empty();
+        return cultivos.stream().filter(c -> c.getId() == id).findFirst();
     }
 
     private Optional<Huerto> findHuertoByNombre(String nombre){
-        for (Huerto h : huertos){
-            if (nombre.equals(h.getNombre())){
-                return Optional.of(h);
-            }
-        }
-        return  Optional.empty();
+        return huertos.stream().filter(h -> h.getNombre().equals(nombre)).findFirst();
     }
 
     private Optional <PlanCosecha> findPlanCosechaById(int id){
-        for (PlanCosecha p : planes){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return planes.stream().filter(p -> p.getId() == id).findFirst();
     }
 
     private Optional <Pesaje> findPesajeById(int id){
-        for (Pesaje p : pesos){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return pesos.stream().filter(p -> p.getId() == id).findFirst();
     }
 
     private Optional <PagoPesaje> findPagoPesajeById(int id){
-        for (PagoPesaje p : pesosPago){
-            if (id == (p.getId())){
-                return Optional.of(p);
-            }
-        }
-        return  Optional.empty();
+        return pesosPago.stream().filter(p -> p.getId() == id).findFirst();
     }
 
 }

@@ -18,6 +18,7 @@ public class Pesaje implements Serializable {
         this.calidad = cal;
         this.fechaHora = fechaHora;
         this.cosechadorAsignado = cosechadorAsignado;
+        precioKg = cosechadorAsignado.getCuadrilla().getPlanCosecha().getPrecioBaseKilo();
 
     }
 
@@ -38,12 +39,10 @@ public class Pesaje implements Serializable {
     }
 
     public double getPrecioKg() {
-
-        precioKg = cosechadorAsignado.getCuadrilla().getPlanCosecha().getPrecioBaseKilo();
         return precioKg;
     }
     public double getMonto() {
-        double total = getPrecioKg()*cantidadKg;
+        double total = precioKg*cantidadKg;
         switch (calidad) {
             case SUFICIENTE -> total *= 0.8;
             case DEFICIENTE -> total *= 0.6;

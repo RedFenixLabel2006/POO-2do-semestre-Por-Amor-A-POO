@@ -6,12 +6,13 @@ import modelo.PlanCosecha;
 import utilidades.GestionHuertosException;
 
 import java.io.*;
+import java.util.Arrays;
 
 public class GestionHuertosIO {
 
-    private static final String ARCHIVO_PERSONAS = "Personas.obj";
-    private static final String ARCHIVO_CULTIVOS = "Cultivos.obj";
-    private static final String ARCHIVO_PLANES = "PlanesCosecha.obj";
+    private static final String ARCHIVO_PERSONAS = "src/persistencia/Personas.obj";
+    private static final String ARCHIVO_CULTIVOS = "src/persistencia/Cultivos.obj";
+    private static final String ARCHIVO_PLANES = "src/persistencia/PlanesCosecha.obj";
 
     private static GestionHuertosIO instance;
     public static GestionHuertosIO getInstance() {
@@ -30,7 +31,7 @@ public class GestionHuertosIO {
         try {
             ois = new ObjectInputStream(new FileInputStream(ARCHIVO_PERSONAS));
 
-            Object objeto = ois.readObject();
+                Object objeto = ois.readObject();
 
             if (!(objeto instanceof Persona[])) {
                 throw new GestionHuertosException("Objeto leído no corresponde a Persona");
@@ -42,6 +43,7 @@ public class GestionHuertosIO {
             throw new GestionHuertosException("Archivo Personas.obj no encontrado");
 
         } catch (IOException e) {
+            System.out.println(Arrays.toString(e.getStackTrace()));
             throw new GestionHuertosException("Error al intentar leer datos del archivo Personas.obj");
 
         } catch (ClassNotFoundException e) {
@@ -133,8 +135,8 @@ public class GestionHuertosIO {
             throw new GestionHuertosException("Error al abrir/crear el archivo Personas.obj");
 
         } catch (IOException e) {
+            System.out.println(Arrays.toString(e.getStackTrace()));
             throw new GestionHuertosException("Error al intentar escribir en el archivo Personas.obj");
-
         } finally {
             if (oos != null) {
                 try {

@@ -28,7 +28,7 @@ public class Cultivo implements Serializable {
         return cuarteles.add(cuartel);
     }
     public Cuartel[]  getCuarteles() {
-        return cuarteles.toArray(new Cuartel[cuarteles.size()]);
+        return cuarteles.toArray(new Cuartel[0]);
     }
 
 }
