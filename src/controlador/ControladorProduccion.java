@@ -182,25 +182,18 @@ public class ControladorProduccion {
             throw new GestionHuertosException("Ya existe un pago de pesaje con este id");
         }
         Cosechador c = findCosechadorByRut(rutCosechador).orElseThrow(() -> new GestionHuertosException("No existe un cosechador con el rut indicado"));
+
         CosechadorAsignado[] asignaciones = c.getAsignaciones();
-        if (asignaciones.length == 0){
-            throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");
-        }
-        double monto = 0;
-        List<Pesaje> pesajes = new ArrayList<>();
-        for (CosechadorAsignado cS : asignaciones ){
-            Pesaje[] pesajecS = cS.getPesajes();
-            for (Pesaje p : pesajecS ){
-                pesajes.add(p);
-                monto += p.getMonto();
-            }
-        }
-        if (pesajes.size() == 0){
-            throw new GestionHuertosException("No existen pesajes para este cosechador");
-        }
-        PagoPesaje pP = new PagoPesaje(id, LocalDate.now(), pesajes);
-        pesosPago.add(pP);
-        return monto;
+
+        if (asignaciones.length == 0){throw new GestionHuertosException("Cosechador no se encuentra asignado a ninguna cuadrilla");}
+
+
+        List<Pesaje> pesajes = Arrays.stream(c.getAsignaciones()).flatMap(ca -> Arrays.stream(ca.getPesajes())).toList();
+
+        if (pesajes.isEmpty()){throw new GestionHuertosException("No existen pesajes para este cosechador");}
+
+        pesosPago.add(new PagoPesaje(id, LocalDate.now(), pesajes));
+        return pesajes.stream().mapToDouble(Pesaje::getMonto).sum();
     }
     public String[] listCultivos() {
         if (cultivos.isEmpty()) return new String[0];
@@ -261,26 +254,41 @@ public class ControladorProduccion {
 
     public String[] listCosechadores() {
         if (personas.isEmpty()) {return new String[0];}
-        List<String> lista = new ArrayList<>();
-        for ( Persona persona : personas) {
-            if (persona instanceof Cosechador){
-                Cosechador c = (Cosechador) persona;
-                double x=0,y = 0;
-                for (CosechadorAsignado cs : c.getAsignaciones()){
-                    x+= cs.getMontoPesajesImpagos();
-                    y+= cs.getMontoPesajesPagos();
-                }
-                lista.add(c.getRut() + ";" + c.getNombre() + ";"  + c.getDireccion() + ";" + c.getEmail() + ";" + c.getFechaNacimiento() + ";"+ c.getCuadrillas().length + ";" + x+ ";" + y);
-            }
-        }
+            return personas.stream()
+                    .filter(Cosechador.class::isInstance)
+                    .map(Cosechador.class::cast)
+                    .sorted(Comparator.comparingDouble(c -> Arrays.stream(((Cosechador)c).getAsignaciones())
+                                    .mapToDouble(CosechadorAsignado::getMontoPesajesImpagos).sum()).reversed())
 
-        return lista.toArray(new String[0]);
+                    .map(c -> {
+
+                        double imp = Arrays.stream(c.getAsignaciones())
+                                .mapToDouble(CosechadorAsignado::getMontoPesajesImpagos)
+                                .sum();
+                        double pag = Arrays.stream(c.getAsignaciones())
+                                .mapToDouble(CosechadorAsignado::getMontoPesajesPagos)
+                                .sum();
+
+                        return c.getRut() + "; " +
+                                c.getNombre() + "; " +
+                                c.getDireccion() + "; " +
+                                c.getEmail() + "; " +
+                                c.getFechaNacimiento() + "; " +
+                                c.getCuadrillas().length + "; " +
+                                imp + "; " +
+                                pag;
+                    })
+
+                    .toArray(String[]::new);
+
     }
 
     public String[] listPlanesCosecha() {
         if (planes.isEmpty()) return new String[0];
-        return planes.stream()
-                .map(plan -> plan.getId() + ";" +
+        return planes.stream().sorted(Comparator
+                .comparing((PlanCosecha p) -> p.getCuartel().getCultivo().getEspecie())
+                .thenComparing(p -> p.getCuartel().getCultivo().getVariedad())
+                ).map(plan -> plan.getId() + ";" +
                         plan.getNombre() + "; " +
                         plan.getInicio() + "; " +
                         plan.getFinEstimado() + "; " +
@@ -313,33 +321,30 @@ public class ControladorProduccion {
 
     public String[] listPesajesCosechador(Rut rut)throws GestionHuertosException{
         Cosechador c = findCosechadorByRut(rut).orElseThrow(() -> new GestionHuertosException("No existe cosechador con este Rut"));
-        CosechadorAsignado[] cAsignaciones = c.getAsignaciones();
-        if (cAsignaciones.length == 0) { throw new GestionHuertosException("Cosechador no posee alguna asignacion a una cuadrilla"); }
-        //al no ser todos los pesajes no puedo usar pesajes.size dado que entonces tendre varias posiciones null
-        List<Pesaje> pesajes = new ArrayList<>();
-        for (CosechadorAsignado cAsignado : cAsignaciones) {
-            pesajes.addAll(Arrays.asList(cAsignado.getPesajes()));
-        }
-        String[] datos= new String[pesajes.size()];
-        for (int i = 0; i < pesajes.size(); i++) {
-            Pesaje p = pesajes.get(i);
-            datos[i] = p.getId()+";"+p.getFechaHora().toLocalDate() + ";"+ p.getCalidad()+ ";" + p.getCantidadKg() + ";" + p.getPrecioKg() + ";" + Math.floor(p.getMonto() * 10)/ 10.0 +";" + (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago");
-        }
-        return datos;
+        if (c.getAsignaciones().length == 0){throw new GestionHuertosException("Cosechador no posee alguna asignacion a una cuadrilla");}
+
+        return pesos.stream().filter(p -> p.getCosechadorAsignado().getCosechador().getRut().equals(rut)).map(p ->
+            p.getId()+";"+
+                    p.getFechaHora().toLocalDate() + ";"+
+                    p.getCalidad()+ ";" +
+                    p.getCantidadKg() + ";" +
+                    p.getPrecioKg() + ";" +
+                    Math.floor(p.getMonto() * 10)/ 10.0 +";" +
+                    (p.getPagoPesaje() != null ? p.getPagoPesaje().getFecha() : "Impago")
+        ).toArray(String[]::new);
     }
 
     public String[] listPagosPesajes(){
-        if (pesosPago.isEmpty()){
-            return new String[0];
-        }
-        String[] datos = new String[pesosPago.size()];
-        for (int i = 0; i<pesosPago.size(); i++){
-            PagoPesaje p = pesosPago.get(i);
-            Rut rut = (p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut());
-
-            datos[i] = p.getId() + ";" + p.getFecha() + ";" + p.getMonto() + ";" + p.getPesajes().length + ";" + rut;
-        }
-        return datos;
+        if (pesosPago.isEmpty()){return new String[0];}
+        return pesosPago.stream().map(p ->
+                p.getId() + "; " +
+                        p.getFecha() + "; " +
+                        p.getMonto() + "; " +
+                        p.getPesajes().length + "; " +
+                        //[0] toma el primer pesaje, ya que siempre existira y saca el rut indicado, dado que todos los pesajes
+                        //corresponden a un mismo pago pesaje el rut es igual para todos
+                        p.getPesajes()[0].getCosechadorAsignado().getCosechador().getRut()
+                ).toArray(String[]::new);
     }
 
     private void readDataFromTextFile() throws IOException, GestionHuertosException {
