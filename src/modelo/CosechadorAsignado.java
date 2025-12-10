@@ -52,58 +52,31 @@ public class CosechadorAsignado implements Serializable {
     }
 
     public double getCumplimientoMeta(){
-        double total = 0;
-        for (Pesaje p : pesajes){
-            total += p.getCantidadKg();
-        }
-        return (total*100)/meta;
+        if (meta >0) return (pesajes.stream().mapToDouble(Pesaje::getCantidadKg).sum() * 100) / meta;
+        return 0.0;
     }
 
     public int getNroPesajesImpagos(){
-        int impago=0;
-        for(Pesaje p : pesajes){
-            if (!p.isPagado()){
-                impago++;
-            }
-        }
-        return impago;
+        return (int)pesajes.stream().filter(p -> !p.isPagado()).count();
     }
 
     public double getMontoPesajesImpagos(){
-        double total = 0;
-        for (Pesaje  p : pesajes){
-            if (!p.isPagado()){
-                total += p.getMonto();
-            }
-        }
-        return total;
+        return pesajes.stream().filter(p -> !p.isPagado()).mapToDouble(Pesaje:: getMonto).sum();
     }
 
     public int getNroPesajesPagos(){
-        int pagos = 0;
-        for (Pesaje p : pesajes){
-            if (p.isPagado()){
-                pagos++;
-            }
-        }
-        return pagos;
+        return (int)pesajes.stream().filter(Pesaje::isPagado).count();
     }
 
     public double getMontoPesajesPagos(){
-        double monto=0;
-        for (Pesaje p: pesajes){
-            if (p.isPagado()){
-                monto += p.getMonto();
-            }
-        }
-        return monto;
+        return pesajes.stream().filter(Pesaje::isPagado).mapToDouble(Pesaje::getMonto).sum();
     }
     public void addPesajes(Pesaje p)throws GestionHuertosException {
-        for (Pesaje ps : pesajes){
-            if (ps.getId() == p.getId()){
-                throw new GestionHuertosException("Ya existe un pesaje con este ID");
-            }
+        if (pesajes.stream().anyMatch(ps -> ps.getId() == p.getId())) {
+            throw new GestionHuertosException("Ya existe un pesaje con este ID");
         }
+        //idea original pero es unchecked y el gestion es runtime q es checked
+        //pesajes.stream().filter(ps -> ps.getId() == p.getId()).findAny().ifPresent(x -> {throw new GestionHuertosException("Ya existe un pesaje con este ID");});
         pesajes.add(p);
     }
 

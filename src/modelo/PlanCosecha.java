@@ -32,6 +32,8 @@ public class PlanCosecha implements Serializable {
         this.precioBaseKilo = precio;
         estado = EstadoPlan.PLANIFICADO;
         this.cuartel = cuartel;
+        //dato relcaion this cuartel, borrar la de s
+        cuartel.addPlanCosecha(this);
     }
 
     public int getId() {return id;}
@@ -81,22 +83,19 @@ public class PlanCosecha implements Serializable {
     }
 
     public double getCumplimientoMeta(){
-        double kilostotales = 0;
-        for (Cuadrilla cuad : cuadrillas) {
-            kilostotales += cuad.getKilosPesados();
-        }
-        return ((kilostotales*100)/metaKilos);
+        if (metaKilos <=0) return 0;
+        return cuadrillas.stream().mapToDouble(Cuadrilla::getKilosPesados).sum() *100 /metaKilos;
+
     }
 
 
 
     public void addCuadrilla(int idCuad, String nomCuadrilla, Supervisor supervisor )throws GestionHuertosException{
         if (findCuadrillaById(idCuad).isPresent()){
-            throw new GestionHuertosException("Ya existe una cuadrilla con este nombre en este plan");
+            throw new GestionHuertosException("Ya existe una cuadrilla con este id en este plan");
         }
-        Cuadrilla nuevaCuadrilla = new Cuadrilla(idCuad, nomCuadrilla, supervisor, this);
-        supervisor.setCuadrilla(nuevaCuadrilla);
-        cuadrillas.add(nuevaCuadrilla);
+        cuadrillas.add(new Cuadrilla(idCuad, nomCuadrilla, supervisor, this));
+
     }
 
     public void addCosechadorToCuadrilla(int idCuad, LocalDate flni, LocalDate fFin, double meta, Cosechador cos)throws GestionHuertosException {
@@ -106,20 +105,16 @@ public class PlanCosecha implements Serializable {
     }
 
     public Cuadrilla[] getCuadrillas(){
-        if (cuadrillas != null){
-            return cuadrillas.toArray(new Cuadrilla[cuadrillas.size()]);
-        } else {
-            return new Cuadrilla[0];
-        }
+        if (cuadrillas.isEmpty()) return new Cuadrilla[0];
+        return cuadrillas.toArray(new Cuadrilla[0]);
+
 
     }
 
     private Optional<Cuadrilla> findCuadrillaById(int idCuad){
-        for (Cuadrilla cuadrilla: cuadrillas){
-            if (cuadrilla.getId() == idCuad){
-                return Optional.of(cuadrilla);
-            }
-        }
-        return Optional.empty();
+        return cuadrillas.stream().filter(c -> c.getId() == idCuad).findFirst();
+
     }
+
+
 }

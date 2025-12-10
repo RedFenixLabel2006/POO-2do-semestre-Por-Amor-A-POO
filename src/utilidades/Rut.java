@@ -1,8 +1,9 @@
 package utilidades;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Rut {
+public class Rut implements Serializable {
     private long numero;
     private char dv;
 

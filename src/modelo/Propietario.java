@@ -29,6 +29,6 @@ public class Propietario extends Persona implements Serializable {
         return false;
     }
     public Huerto[] getHuertos() {
-        return huertos.toArray(new Huerto[huertos.size()]);
+        return huertos.toArray(new Huerto[0]);
     }
 }
