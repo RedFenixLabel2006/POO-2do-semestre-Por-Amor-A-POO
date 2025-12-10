@@ -1,7 +1,9 @@
 package modelo;
 import utilidades.Calidad;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
-public class Pesaje {
+public class Pesaje implements Serializable {
     private int id;
     private double cantidadKg;
     private Calidad calidad;
@@ -16,6 +18,7 @@ public class Pesaje {
         this.calidad = cal;
         this.fechaHora = fechaHora;
         this.cosechadorAsignado = cosechadorAsignado;
+        precioKg = cosechadorAsignado.getCuadrilla().getPlanCosecha().getPrecioBaseKilo();
 
     }
 
@@ -36,12 +39,10 @@ public class Pesaje {
     }
 
     public double getPrecioKg() {
-
-        precioKg = cosechadorAsignado.getCuadrilla().getPlanCosecha().getPrecioBaseKilo();
         return precioKg;
     }
     public double getMonto() {
-        double total = getPrecioKg()*cantidadKg;
+        double total = precioKg*cantidadKg;
         switch (calidad) {
             case SUFICIENTE -> total *= 0.8;
             case DEFICIENTE -> total *= 0.6;

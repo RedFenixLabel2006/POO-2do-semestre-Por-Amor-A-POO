@@ -9,6 +9,8 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import persistencia.GestionHuertosIO;
 import utilidades.*;
 
 //Creado por Edgar Y Felipe
@@ -51,6 +53,7 @@ public class GestionHuertosUI {
                 case 4: menuListados();break;
                 case 5:
                     System.out.println("Cerrando programa ...");
+                    ControlProduccion.saveSystemData();
                     System.exit(0);
                     break;
             }

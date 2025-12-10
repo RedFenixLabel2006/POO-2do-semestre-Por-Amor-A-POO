@@ -1,9 +1,10 @@
 package modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 
-public class Cultivo {
+public class Cultivo implements Serializable {
     private int id;
     private String especie;
     private String variedad;
@@ -27,7 +28,7 @@ public class Cultivo {
         return cuarteles.add(cuartel);
     }
     public Cuartel[]  getCuarteles() {
-        return cuarteles.toArray(new Cuartel[cuarteles.size()]);
+        return cuarteles.toArray(new Cuartel[0]);
     }
 
 }
