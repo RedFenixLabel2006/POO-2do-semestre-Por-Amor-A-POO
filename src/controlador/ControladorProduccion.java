@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import persistencia.GestionHuertosIO;
 import utilidades.GestionHuertosException;
@@ -456,23 +458,91 @@ public class ControladorProduccion {
     }
 
     public void readSystemData() throws GestionHuertosException {
-
         cultivos.clear();
         personas.clear();
         planes.clear();
-        personas.addAll(Arrays.asList(gestionIO.readPersonas()));
+        pesosPago.clear();
+        huertos.clear();
+        pesos.clear();
+
+        Persona[] personaTemp = gestionIO.readPersonas();
+        Huerto[] huertoTemp = Arrays.stream(personaTemp)
+                .filter(Propietario.class::isInstance)
+                .map(Propietario.class::cast)
+                .flatMap(p -> Arrays.stream(p.getHuertos())).toArray(Huerto[]::new);
+
+        //cultivo con relaciones
+        Arrays.stream(huertoTemp)
+                .flatMap(h -> h.getCuarteles() == null
+                        ? Stream.empty()
+                        : Arrays.stream(h.getCuarteles()))
+                .map(Cuartel::getCultivo)
+                .forEach(cultivos::add);
+
+        Pesaje[] pesosTemp = Arrays.stream(personaTemp).filter(Cosechador.class::isInstance).map(Cosechador.class::cast)
+                .flatMap(c -> Arrays.stream(c.getAsignaciones()))
+                .flatMap(c -> Arrays.stream(c.getPesajes())).toArray(Pesaje[]::new);
+
+
+        //cargar plan cosecha con relaciones evitando duplicados
+        Arrays.stream(personaTemp).filter(Supervisor.class::isInstance)
+                        .map(Supervisor.class::cast)
+                        .filter(s -> s.getCuadrilla() != null).map(Supervisor::getCuadrilla).forEach(c -> {
+                            if (findPlanCosechaById(c.getPlanCosecha().getId()).isEmpty()){
+                                planes.add(c.getPlanCosecha());
+                            }});
+
+
+        Arrays.stream(pesosTemp).filter(Pesaje::isPagado).forEach(p -> {
+            if (findPagoPesajeById(p.getPagoPesaje().getId()).isEmpty()){
+                pesosPago.add(p.getPagoPesaje());
+            }
+        });
+
+
+        huertos.addAll(Arrays.asList(huertoTemp));
+        pesos.addAll(Arrays.asList(pesosTemp));
+        personas.addAll(Arrays.asList(personaTemp));
+        //planes sin relaciones
         planes.addAll(Arrays.asList(gestionIO.readPlanesCosecha()));
+        //cultivos sin relaciones
         cultivos.addAll(Arrays.asList(gestionIO.readCultivos()));
     }
 
     public void saveSystemData() throws GestionHuertosException {
 
 
+
         gestionIO.savePersonas(personas.toArray(new Persona[0]));
-        gestionIO.saveCultivos(cultivos.toArray(new Cultivo[0]));
-        gestionIO.savePlanesCosecha(planes.toArray(new PlanCosecha[0]));
+
+        Cultivo[] cultivoSinRelacion = cultivos.stream()
+                .filter(c -> c.getCuarteles() == null || c.getCuarteles().length == 0)
+                .toArray(Cultivo[]::new);
+        gestionIO.saveCultivos(cultivoSinRelacion);
+
+        PlanCosecha[] planSinRelaciones = planes.stream().filter(p -> p.getCuadrillas() == null || p.getCuadrillas().length ==0)
+                        .toArray(PlanCosecha[]::new);
+
+        gestionIO.savePlanesCosecha(planSinRelaciones);
+
+
+
+
     }
 
+
+    public String[] getCuadrillasDeCosechadorDePlan(Rut rutCos) throws GestionHuertosException {
+        Cosechador cos = findCosechadorByRut(rutCos).orElseThrow(() -> new GestionHuertosException("Rut de cosechador inexistente"));
+
+        if (cos.getCuadrillas().length == 0){
+            throw new GestionHuertosException("Cosechador sin ninguna asignacion  a una cuadrilla");
+        }
+        LocalDate hoy = LocalDate.now();
+        return Arrays.stream(cos.getAsignaciones()).filter(c ->{return !hoy.isBefore(c.getDesde()) && !hoy.isAfter(c.getHasta());})
+                .filter(c -> c.getCuadrilla().getPlanCosecha().getEstado().equals(EstadoPlan.EJECUTANDO))
+                .map(c -> c.getCuadrilla().getId() + "; " + c.getCuadrilla().getNombre() + "; " + c.getCuadrilla().getPlanCosecha().getNombre()).toArray(String[]::new);
+
+    }
 
     private Optional<Propietario> findPropietarioByRut(Rut rut){
         return personas.stream().filter(pe -> pe instanceof Propietario).map(pe -> (Propietario) pe)
