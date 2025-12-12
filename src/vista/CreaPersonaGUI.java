@@ -9,6 +9,7 @@ import java.awt.event.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class CreaPersonaGUI extends JDialog {
     private JPanel contentPane;
@@ -86,27 +87,13 @@ public class CreaPersonaGUI extends JDialog {
            String direccion = textFieldDireccion.getText();
            String datoExtra = textFieldDatoExtra.getText();
 
-           System.out.println("Datos capturados:");
-           System.out.println("RUT: " + rutStr);
-           System.out.println("Nombre: " + nombre);
-           System.out.println("Email: " + email);
-           System.out.println("Dirección: " + direccion);
-           System.out.println("Dato Extra: " + datoExtra);
-
 
            if(rutStr.isBlank() ||nombre.isBlank() ||email.isBlank() ||direccion.isBlank()||datoExtra.isBlank()){
-            JOptionPane.showMessageDialog(this,"Uno o mas datos estan ausentes o incorrectos", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,"Uno o mas datos estan ausentes o incorrectos",
+                    "Error", JOptionPane.ERROR_MESSAGE);
            }
 
-           System.out.println("Validación de campos vacíos: OK");
            Rut rut = Rut.of(rutStr);
-
-           System.out.println("RUT parseado: OK");
-
-           // Validar selección de tipo
-           System.out.println("Propietario selected: " + propietarioRadioButton.isSelected());
-           System.out.println("Supervisor selected: " + supervisorRadioButton.isSelected());
-           System.out.println("Cosechador selected: " + cosechadorRadioButton.isSelected());
 
            if (!propietarioRadioButton.isSelected() &&
                    !supervisorRadioButton.isSelected() &&
@@ -114,14 +101,12 @@ public class CreaPersonaGUI extends JDialog {
                throw new GestionHuertosException("Debe seleccionar un tipo de persona.");
            }
 
-
            if(propietarioRadioButton.isSelected()) {
 
               //direccion comercial
                ControladorProduccion.getInstancia().createPropietario(rut,nombre,email,direccion,datoExtra);
                JOptionPane.showMessageDialog(this, "Propietario creado exitosamente");
 
-               System.out.println("Propietario creado en el controlador");
                dispose();
 
            }else if(supervisorRadioButton.isSelected()) {
@@ -141,7 +126,9 @@ public class CreaPersonaGUI extends JDialog {
                dispose();
            }
        }catch(GestionHuertosException e){
-           JOptionPane.showMessageDialog(this, e.getMessage(),"ERROR",JOptionPane.ERROR_MESSAGE);
+           JOptionPane.showMessageDialog(this, e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+       }catch (DateTimeParseException e){
+           JOptionPane.showMessageDialog(this,"Fecha nacimiento no valido","Error",JOptionPane.ERROR_MESSAGE);
        }
 
     }
