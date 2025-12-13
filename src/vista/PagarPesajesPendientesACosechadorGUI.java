@@ -1,5 +1,8 @@
 package vista;
 
+import utilidades.GestionHuertosException;
+import utilidades.Rut;
+
 import javax.swing.*;
 import java.awt.event.*;
 
@@ -10,7 +13,7 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
     private JTable table1;
     private JTextField textFieldIDPago;
     private JTextField textFieldRUTCosechador;
-    private JLabel totalPagar;
+    private JLabel textTotalPagar;
 
     public PagarPesajesPendientesACosechadorGUI() {
         setContentPane(contentPane);
