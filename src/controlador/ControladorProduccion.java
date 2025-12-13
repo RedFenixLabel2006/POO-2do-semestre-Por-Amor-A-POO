@@ -468,7 +468,7 @@ public class ControladorProduccion {
         Persona[] personaTemp = gestionIO.readPersonas();
         Huerto[] huertoTemp = Arrays.stream(personaTemp)
                 .filter(Propietario.class::isInstance)
-                .map(Propietario.class::cast)
+                .map(Propietario.class::cast).filter(p -> p.getHuertos() != null)
                 .flatMap(p -> Arrays.stream(p.getHuertos())).toArray(Huerto[]::new);
 
         //cultivo con relaciones
@@ -480,6 +480,7 @@ public class ControladorProduccion {
                 .forEach(cultivos::add);
 
         Pesaje[] pesosTemp = Arrays.stream(personaTemp).filter(Cosechador.class::isInstance).map(Cosechador.class::cast)
+                .filter(c -> c.getAsignaciones() != null)
                 .flatMap(c -> Arrays.stream(c.getAsignaciones()))
                 .flatMap(c -> Arrays.stream(c.getPesajes())).toArray(Pesaje[]::new);
 
@@ -492,12 +493,13 @@ public class ControladorProduccion {
                                 planes.add(c.getPlanCosecha());
                             }});
 
-
-        Arrays.stream(pesosTemp).filter(Pesaje::isPagado).forEach(p -> {
-            if (findPagoPesajeById(p.getPagoPesaje().getId()).isEmpty()){
-                pesosPago.add(p.getPagoPesaje());
-            }
-        });
+        if (pesosTemp != null){
+            Arrays.stream(pesosTemp).filter(Pesaje::isPagado).forEach(p -> {
+                if (findPagoPesajeById(p.getPagoPesaje().getId()).isEmpty()){
+                    pesosPago.add(p.getPagoPesaje());
+                }
+            });
+        }
 
 
         huertos.addAll(Arrays.asList(huertoTemp));
