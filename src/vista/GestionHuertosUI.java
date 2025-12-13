@@ -766,7 +766,7 @@ public class GestionHuertosUI {
 
     private LocalDate leeFechaValida() {
         String fechaString;
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy").withResolverStyle(ResolverStyle.STRICT);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
         while (true) {
             try {
                 fechaString = leeStringNoVacio();
