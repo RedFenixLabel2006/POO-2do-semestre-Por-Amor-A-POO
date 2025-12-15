@@ -22,6 +22,7 @@ public class listaCosechadoresGUI extends JDialog {
             "Nro Cuadrillas",
             "Monto Impago $",
             "Monto Pagado $"
+
     };
 
     public listaCosechadoresGUI() {

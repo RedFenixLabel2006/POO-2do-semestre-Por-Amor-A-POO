@@ -78,7 +78,7 @@ public class GestionHuertosUI {
 
             }
             switch (opcion){
-                case 1: creaCultivoGUI.display();break;
+                case 1: creaCultivoGUI.display(); break;
                 case 2: creaHuerto();break;
                 case 3: agregaCuartelesAHuerto();break;
                 case 4: cambiaEstadoCuartel();break;
