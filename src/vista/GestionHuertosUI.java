@@ -78,7 +78,7 @@ public class GestionHuertosUI {
 
             }
             switch (opcion){
-                case 1: creaCultivo();break;
+                case 1: creaCultivoGUI.display(); break;
                 case 2: creaHuerto();break;
                 case 3: agregaCuartelesAHuerto();break;
                 case 4: cambiaEstadoCuartel();break;
@@ -150,7 +150,8 @@ public class GestionHuertosUI {
             switch (opcion) {
                 case 1: listaPropietarios();break;
                 case 2: listaSupervisadores();break;
-                case 3: listaCosechadores();break;
+                case 3: listaCosechadoresGUI.display();break;
+                //case 3: listaCosechadores(); break;
                 case 4: listaCultivos();break;
                 case 5: listaHuertos();break;
                 case 6: listaPlanesCosecha();break;
@@ -211,7 +212,7 @@ public class GestionHuertosUI {
 
     }
 
-    private void creaCultivo() {
+    /*private void creaCultivo() {
         try{
             System.out.println("Creando un Cultivo . . .");
             System.out.print("Identificacion: ");
@@ -231,7 +232,7 @@ public class GestionHuertosUI {
         }catch (GestionHuertosException e){
             System.out.println("Error: "+e.getMessage());
         }
-    }
+    }*/
 
     private void creaHuerto() {
         try{
@@ -550,6 +551,7 @@ public class GestionHuertosUI {
                         datos[4], datos[5], datos[6], datos[7]);
             }
         }
+
     }
 
     private void listaCultivos() {
