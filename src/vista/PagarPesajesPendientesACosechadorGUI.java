@@ -206,7 +206,7 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
         dispose();
     }
 
-    public static void main(String[] args) {
+    public static void display() {
         PagarPesajesPendientesACosechadorGUI dialog = new PagarPesajesPendientesACosechadorGUI();
         dialog.pack();
         dialog.setVisible(true);

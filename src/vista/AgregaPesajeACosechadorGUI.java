@@ -346,7 +346,7 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         dispose();
     }
 
-    public static void main(String[] args) {
+    public static void display() {
         AgregaPesajeACosechadorGUI dialog = new AgregaPesajeACosechadorGUI();
         dialog.pack();
         dialog.setVisible(true);

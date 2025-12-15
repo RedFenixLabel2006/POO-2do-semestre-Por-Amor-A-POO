@@ -117,8 +117,8 @@ public class GestionHuertosUI {
 
                 case 3: agregaCuadrillasAPlan();break;
                 case 4: asignaCosechadoresAPlan();break;
-                case 5: agregaPesajeACosechador();break;
-                case 6: pagaPesajesPendientesACosechador();break;
+                case 5: AgregaPesajeACosechadorGUI.display();break;
+                case 6: PagarPesajesPendientesACosechadorGUI.display(); break;
                 case 7:
                     System.out.println("Volviendo al menu ...");
                     menu();
@@ -215,7 +215,7 @@ public class GestionHuertosUI {
 
     }
 
-    /*private void creaCultivo() {
+    private void creaCultivo() {
         try{
             System.out.println("Creando un Cultivo . . .");
             System.out.print("Identificacion: ");
@@ -235,7 +235,7 @@ public class GestionHuertosUI {
         }catch (GestionHuertosException e){
             System.out.println("Error: "+e.getMessage());
         }
-    }*/
+    }
 
     private void creaHuerto() {
         try{
