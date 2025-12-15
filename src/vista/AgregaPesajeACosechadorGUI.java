@@ -28,7 +28,6 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         getRootPane().setDefaultButton(buttonAceptar);
 
         ctrlProd = ControladorProduccion.getInstancia();
-
         cargarCosechadores();
         cargarCalidades();
 
@@ -77,20 +76,19 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
 
     private void cargarCosechadores() {
         comboBoxCosechador.removeAllItems();
-
         String[] cosechadoresArr = ctrlProd.listCosechadores();
 
         String[] listaModificada = Arrays.stream(cosechadoresArr)
                 .map(c -> {
-                    String[] datos = c.trim().split(",");
-                    return datos[0] + "; " + datos[1];
+                    String[] datos = c.trim().split(";");
+                    return datos[0].trim() + "; " + datos[1].trim();
                 })
                 .toArray(String[]::new);
 
         Arrays.stream(listaModificada)
                 .forEach(comboBoxCosechador::addItem);
 
-        // Cargar cuadrillas del primer cosechador
+
         if (comboBoxCosechador.getItemCount() > 0) {
             cargarCuadrillas();
         }
@@ -98,52 +96,27 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
 
     private void cargarCuadrillas() {
         comboBoxCuadrilla.removeAllItems();
-
         if (comboBoxCosechador.getSelectedItem() == null) {
             return;
         }
-
         String rutCosechador = obtenerRutCosechador();
-
-        // Obtener todos los planes de cosecha
-        String[] listPlanes = ctrlProd.listPlanesCosecha();
-
-        // Buscar cuadrillas del cosechador en todos los planes
-        for (String planStr : listPlanes) {
-            String[] datosPlan = planStr.trim().split(",");
-            int idPlan = Integer.parseInt(datosPlan[0]);
-
-            try {
-                String[] cuadrillas = ctrlProd.getCuadrillasDeCosechadorDePlan(rutCosechador, idPlan);
-
-                // Agregar cada cuadrilla al combo
-                for (String cuadrilla : cuadrillas) {
-                    String[] partes = cuadrilla.trim().split(",");
-                    String itemCuadrilla = partes[0] + ";" + partes[1];
-
-                    // Verificar que no esté duplicada
-                    boolean existe = false;
-                    for (int i = 0; i < comboBoxCuadrilla.getItemCount(); i++) {
-                        if (comboBoxCuadrilla.getItemAt(i).toString().equals(itemCuadrilla)) {
-                            existe = true;
-                            break;
-                        }
-                    }
-
-                    if (!existe) {
-                        comboBoxCuadrilla.addItem(itemCuadrilla);
-                    }
-                }
-            } catch (GestionHuertosException e) {
-                // Si no hay cuadrillas en este plan, continuar con el siguiente
+        try {
+            String[] cuadrillas = ctrlProd.getCuadrillasDeCosechadorDePlan(Rut.of(rutCosechador));
+            for (String cuadrilla : cuadrillas) {
+                comboBoxCuadrilla.addItem(cuadrilla);
             }
-        }
 
-        if (comboBoxCuadrilla.getItemCount() == 0) {
+            if (comboBoxCuadrilla.getItemCount() == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "El cosechador seleccionado no tiene cuadrillas activas en planes en ejecución",
+                        "Información",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (GestionHuertosException e) {
             JOptionPane.showMessageDialog(this,
-                    "El cosechador seleccionado no tiene cuadrillas asignadas",
-                    "Información",
-                    JOptionPane.INFORMATION_MESSAGE);
+                    e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -165,7 +138,7 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         int idPesaje;
         try {
             idPesaje = Integer.parseInt(idPesajeStr);
-        } catch (NumberFormatException nfe) {
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
                     "El ID no es un número válido",
                     "Error",
@@ -175,10 +148,8 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         }
 
         if (idPesaje < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "El ID debe ser un número positivo",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "El ID debe ser un número positivo",
+                    "Error", JOptionPane.ERROR_MESSAGE);
             idValido = false;
             return;
         }
@@ -214,35 +185,43 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
     }
 
     private int obtenerIdPlanDeCuadrilla() {
-        // Obtener el ID del plan desde la cuadrilla seleccionada
-        int idCuadrilla = obtenerIdCuadrilla();
         String rutCosechador = obtenerRutCosechador();
+        int idCuadrilla = obtenerIdCuadrilla();
 
-        if (idCuadrilla < 0) {
+        if (idCuadrilla < 0 || rutCosechador.isEmpty()) {
             return -1;
         }
 
-        // Buscar en todos los planes cuál contiene esta cuadrilla
-        String[] listPlanes = ctrlProd.listPlanesCosecha();
+        try {
 
-        for (String planStr : listPlanes) {
-            String[] datosPlan = planStr.trim().split(",");
-            int idPlan = Integer.parseInt(datosPlan[0]);
+            String[] cuadrillas = ctrlProd.getCuadrillasDeCosechadorDePlan(Rut.of(rutCosechador));
 
-            try {
-                String[] cuadrillas = ctrlProd.getCuadrillasDeCosechadorDePlan(rutCosechador, idPlan);
+            String[] planes = ctrlProd.listPlanesCosecha();
 
-                for (String cuadrilla : cuadrillas) {
-                    String[] partes = cuadrilla.trim().split(",");
-                    int idCuad = Integer.parseInt(partes[0]);
+            for (String planStr : planes) {
+                String[] datosPlan = planStr.trim().split(";");
+                int idPlan = Integer.parseInt(datosPlan[0]);
+                String estadoPlan = datosPlan[6].trim();
 
-                    if (idCuad == idCuadrilla) {
-                        return idPlan;
+
+                if (estadoPlan.equals("EJECUTANDO")) {
+
+                    for (String cuad : cuadrillas) {
+                        String[] partesCuad = cuad.trim().split(";");
+                        int idCuad = Integer.parseInt(partesCuad[0].trim());
+
+                        if (idCuad == idCuadrilla) {
+                            return idPlan;
+                        }
                     }
                 }
-            } catch (GestionHuertosException e) {
-                // Continuar buscando en otros planes
             }
+        } catch (GestionHuertosException | NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al determinar el plan de cosecha: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return -1;
         }
 
         JOptionPane.showMessageDialog(this,
@@ -256,7 +235,7 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         return (Calidad) comboBoxCalidad.getSelectedItem();
     }
 
-    private float obtenerKilos() {
+    private double obtenerKilos() {
         String kilosStr = textFieldCantKilos.getText().trim();
 
         if (kilosStr.isEmpty()) {
@@ -268,7 +247,7 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         }
 
         try {
-            float kilos = Float.parseFloat(kilosStr);
+            double kilos = Double.parseDouble(kilosStr);
             if (kilos <= 0) {
                 JOptionPane.showMessageDialog(this,
                         "La cantidad de kilos debe ser mayor a 0",
@@ -328,13 +307,12 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
 
         Rut rut;
         Calidad calidad = obtenerCalidad();
-        float kilos = obtenerKilos();
+        double kilos = obtenerKilos();
         int idCuadrilla = obtenerIdCuadrilla();
         int idPlan = obtenerIdPlanDeCuadrilla();
         int idPesaje = obtenerIdPesaje();
 
         if (idCuadrilla < 0 || idPesaje < 0 || idPlan < 0 || kilos < 0) {
-            // Los mensajes de error ya fueron mostrados en los métodos correspondientes
             return;
         }
 
@@ -349,6 +327,7 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         }
 
         try {
+
             ctrlProd.addPesaje(idPesaje, rut, idPlan, idCuadrilla, kilos, calidad);
             JOptionPane.showMessageDialog(this,
                     "Pesaje agregado correctamente al cosechador",
@@ -367,13 +346,9 @@ public class AgregaPesajeACosechadorGUI extends JDialog {
         dispose();
     }
 
-    public static void mostrar() {
+    public static void main(String[] args) {
         AgregaPesajeACosechadorGUI dialog = new AgregaPesajeACosechadorGUI();
         dialog.pack();
         dialog.setVisible(true);
-    }
-
-    public static void main(String[] args) {
-        mostrar();
     }
 }

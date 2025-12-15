@@ -138,7 +138,7 @@ public class CreaPersonaGUI extends JDialog {
         dispose();
     }
 
-    public static void main(String[] args) {
+    public static void display() {
         CreaPersonaGUI dialog = new CreaPersonaGUI();
         dialog.pack();
         dialog.setVisible(true);

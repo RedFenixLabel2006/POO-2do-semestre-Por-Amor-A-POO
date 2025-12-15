@@ -92,7 +92,7 @@ public class CambiaEstadoPlanGUI extends JDialog {
             String estadoActual = datos[6].trim();
             String cumplimientoMeta = datos[10].trim();
 
-            // Mostrar los datos
+
             labelNombre.setText(nombre);
             labelCumplimiento.setText(cumplimientoMeta + "%");
             labelEstado.setText(estadoActual);
@@ -149,10 +149,10 @@ public class CambiaEstadoPlanGUI extends JDialog {
         dispose();
     }
 
-    public static void main(String[] args) {
+    public static void display() {
         CambiaEstadoPlanGUI dialog = new CambiaEstadoPlanGUI();
         dialog.pack();
         dialog.setVisible(true);
-        System.exit(0);
+
     }
 }
