@@ -4,6 +4,7 @@ import controlador.ControladorProduccion;
 import utilidades.EstadoPlan;
 import utilidades.GestionHuertosException;
 
+import javax.print.DocFlavor;
 import javax.swing.*;
 import java.awt.event.*;
 import java.util.Arrays;
@@ -22,7 +23,7 @@ public class CambiaEstadoPlanGUI extends JDialog {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonAceptar);
-
+        setLocationRelativeTo(null);
 
         EstadoPlan[] itemsEstadoPlan = EstadoPlan.values();
         comboBox1.setModel(new DefaultComboBoxModel<EstadoPlan>(itemsEstadoPlan));
@@ -81,10 +82,7 @@ public class CambiaEstadoPlanGUI extends JDialog {
 
             if (planEncontrado == null) {
                 limpiarCampos();
-                JOptionPane.showMessageDialog(this,
-                        "No existe un plan con el ID: " + idPlan,
-                        "Plan no encontrado",
-                        JOptionPane.WARNING_MESSAGE);
+               GUIMsg.error("No existe un plan con el ID");
                 return;
             }
             String[] datos = planEncontrado.split(";");
@@ -110,35 +108,30 @@ public class CambiaEstadoPlanGUI extends JDialog {
     }
     private void onOK() {
         // add your code here
-        String idPlanStr = textFieldIDplan.getText().trim();
         try {
-
-            int idPlan = Integer.parseInt(idPlanStr);
+            String idPlanStr = textFieldIDplan.getText().trim();
             EstadoPlan nuevoEstado = (EstadoPlan) comboBox1.getSelectedItem();
 
-            if (idPlanStr.isEmpty() || nuevoEstado == null) {
-                JOptionPane.showMessageDialog(this,
-                        "Uno o mas datos estan ausentes","ERROR",JOptionPane.ERROR_MESSAGE
-                );
+            if (idPlanStr.isBlank() || nuevoEstado == null) {
+                GUIMsg.error("Existen datos incorrectos o faltantes");
+                return;
             }
+
+            int idPlan = Integer.parseInt(idPlanStr);
+            if(idPlan <0) {
+                GUIMsg.error("El ID del plan no puede ser negativa");
+                return;
+            }
+
             ControladorProduccion.getInstancia().changeEstadoPlan(idPlan, nuevoEstado);
-            JOptionPane.showMessageDialog(this,
-                    "Estado del plan cambiado exitosamente",
-                    "Éxito",
-                    JOptionPane.INFORMATION_MESSAGE);
+           GUIMsg.info("Estado del plan actualizado correctamente");
 
 
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    "El ID del plan debe ser un número válido",
-                    "ERROR",
-                    JOptionPane.ERROR_MESSAGE);
+            GUIMsg.error("El dato debe ser un número");
             return;
         } catch (GestionHuertosException e) {
-            JOptionPane.showMessageDialog(this,
-                    e.getMessage(),
-                    "ERROR",
-                    JOptionPane.ERROR_MESSAGE);
+            GUIMsg.error(e.getMessage());
             return;
         }
         dispose();

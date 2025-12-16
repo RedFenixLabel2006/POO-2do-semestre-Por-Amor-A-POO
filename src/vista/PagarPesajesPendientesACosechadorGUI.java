@@ -9,8 +9,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.*;
-import java.util.ArrayList;
-import java.util.Arrays;
+
 
 public class PagarPesajesPendientesACosechadorGUI extends JDialog {
     private JPanel contentPane;
@@ -28,24 +27,20 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
         setModal(true);
         getRootPane().setDefaultButton(buttonAceptar);
 
-        // Configurar la tabla
         configurarTabla();
 
-        // Botón Aceptar
         buttonAceptar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onOK();
             }
         });
 
-        // Botón Cancelar
         buttonCancelar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onCancel();
             }
         });
 
-        // Cerrar con X
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
@@ -53,26 +48,21 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
             }
         });
 
-        // Cerrar con ESC
         contentPane.registerKeyboardAction(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onCancel();
             }
         }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-
-
+        
         textFieldRUTCosechador.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
                 actualizarTabla();
             }
         });
-        textFieldRUTCosechador.addFocusListener(new FocusAdapter() {
-        });
 
 
         textFieldRUTCosechador.getDocument().addDocumentListener(new DocumentListener() {
-
 
             public void insertUpdate(DocumentEvent e) {
                 String text = textFieldRUTCosechador.getText();
@@ -83,7 +73,6 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
 
                 }
             }
-
             public void removeUpdate(DocumentEvent e) {
                 actualizarTabla();
             }
@@ -93,14 +82,12 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
     }
 
 
-    // PASO 1: Configurar la tabla con sus columnas
     private void configurarTabla() {
         String[] columnas = {"ID", "Fecha", "Tipo", "Kilos", "Precio Kg", "Monto", "Estado"};
         modeloTabla = new DefaultTableModel(columnas, 0);
         table1.setModel(modeloTabla);
     }
 
-    // PASO 2: Cargar los pesajes impagos en la tabla
     private void actualizarTabla() {
         String rutStr = textFieldRUTCosechador.getText().trim();
         String regex ="\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dkK]";
@@ -112,12 +99,8 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
 
         try {
             modeloTabla.setRowCount(0);
-
             Rut rutCosechador = Rut.of(rutStr);
-
             String[] pesajes = ControladorProduccion.getInstancia().listPesajesCosechador(rutCosechador);
-
-            double total = 0;
             for (String pesaje : pesajes) {
                 String[] partes = pesaje.split(";");
 
@@ -132,74 +115,75 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
                             "impago"           // Estado
                     };
                     modeloTabla.addRow(fila);
-                    total += Double.parseDouble(partes[5].trim());
+
                 }
             }
+            double total = calcularMontoTotal();
             textTotalPagar.setText(String.format("%.1f", total));
 
 
         } catch (GestionHuertosException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+           GUIMsg.error(e.getMessage());
             modeloTabla.setRowCount(0);
             textTotalPagar.setText("0.0");
+
         }
     }
 
-    // PASO 3: Procesar cuando presiona Aceptar
+
     private void onOK() {
         try {
             String idPagoStr = textFieldIDPago.getText().trim();
             String rutStr = textFieldRUTCosechador.getText().trim();
 
-            if (idPagoStr.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Debe ingresar el ID del pago", "Error", JOptionPane.ERROR_MESSAGE);
+            if (idPagoStr.isBlank()) {
+                GUIMsg.error("Debe ingresar el ID del pago");
                 return;
             }
 
-            if (rutStr.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Debe ingresar el RUT del cosechador", "Error", JOptionPane.ERROR_MESSAGE);
+            if (rutStr.isBlank()) {
+                GUIMsg.error("Debe ingresar el RUT del cosechador");
                 return;
             }
 
-//            if (modeloTabla.getRowCount() == 0) {
-//                JOptionPane.showMessageDialog(this,
-//                        "No hay pesajes pendientes para registrar el pago.",
-//                        "Información",
-//                        JOptionPane.INFORMATION_MESSAGE);
-//                return;
-//            }
-
+            if (calcularMontoTotal() == 0) {
+              GUIMsg.info("No hay pesajes pendientes para registrar el pago");
+                return;
+            }
 
             int idPago = Integer.parseInt(idPagoStr);
 
             if (idPago < 0 ){
-                JOptionPane.showMessageDialog(this, "ID no puede ser negativo", "Error", JOptionPane.ERROR_MESSAGE);
+                GUIMsg.error("El ID del pago no puede ser negativo");
                 return;
             }
 
             Rut rutCosechador = Rut.of(rutStr);
-            String[] pesjaes = ControladorProduccion.getInstancia().listPesajesCosechador(rutCosechador);
-            double monto = 0;
-            for (String pesaje : pesjaes) {
-                String[] partes = pesaje.split(";");
-                monto += Double.parseDouble(partes[5]);
-            }
-            if (monto > 0)ControladorProduccion.getInstancia().addPagoPesaje(idPago, rutCosechador);
 
+            double total = calcularMontoTotal();
+            if (total > 0)ControladorProduccion.getInstancia().addPagoPesaje(idPago, rutCosechador);
 
-            JOptionPane.showMessageDialog(this,
-                    "Pago registrado exitosamente.\nTotal pagado: $ " + String.format("%.1f", monto),
-                    "Éxito",
-                    JOptionPane.INFORMATION_MESSAGE);
+            GUIMsg.info("Pago registrado exitosamente.\nTotal pagado: $ " + String.format("%.1f", total));
 
-
-            dispose();
 
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "El ID debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
+            GUIMsg.error("El ID debe ser un número");
+            return;
         } catch (GestionHuertosException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            GUIMsg.error(e.getMessage());
+            return;
         }
+        dispose();
+    }
+
+    private double calcularMontoTotal() {
+        double total = 0;
+        for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+            total += Double.parseDouble(
+                    modeloTabla.getValueAt(i, 5).toString()
+            );
+        }
+        return total;
     }
 
     private void onCancel() {
@@ -211,4 +195,6 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
         dialog.pack();
         dialog.setVisible(true);
     }
+
+
 }

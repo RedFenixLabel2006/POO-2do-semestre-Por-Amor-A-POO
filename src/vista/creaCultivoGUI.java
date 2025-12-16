@@ -25,7 +25,7 @@ public class creaCultivoGUI extends JDialog {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonOK);
-
+        setLocationRelativeTo(null);
 
         buttonOK.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -57,18 +57,39 @@ public class creaCultivoGUI extends JDialog {
 
     private void onOK()  {
         try{
-            int numId = Integer.parseInt(IngreID.getText());
-            float numRendi = Float.parseFloat(IngreRendi.getText());
+            String numIdStr = IngreID.getText();
+            String numRendiStr = IngreRendi.getText();
             String numVari = IngreVari.getText();
             String numEspecie = IngreEspe.getText();
-            if(numId<0 || numRendi<0 || numVari.equals("") || numEspecie.equals("")) {
-                JOptionPane.showMessageDialog(this, "Entrada inválida en uno o más datos de entrada", "Error", JOptionPane.ERROR_MESSAGE);
-                limpiar();
-                return;
-            }
+
+           if(numIdStr.isBlank() || numRendiStr.isBlank() || numVari.isBlank() || numEspecie.isBlank()){
+               GUIMsg.error("Existen datos incorrectos o faltantes");
+               limpiar();
+               return;
+           }
+           int numId = Integer.parseInt(numIdStr);
+           float numRendi = Float.parseFloat(numRendiStr);
+
+           if(numId<0){
+               GUIMsg.error("El ID no puede ser negativo");
+               IngreID.setText("");
+               return;
+           }
+           if(numRendi<0){
+               GUIMsg.error("El Rendimiento no puede ser negativo");
+               IngreRendi.setText("");
+               return;
+           }
+
             ControladorProduccion.getInstancia().createCultivo(numId,numEspecie,numVari,numRendi);
-        }catch(Exception e){
-            JOptionPane.showMessageDialog(this, "El numero no puede ser una letra", "ERROR", JOptionPane.ERROR_MESSAGE );
+           GUIMsg.info("Cultivo creado exitosamente");
+
+        }catch(NumberFormatException e){
+            GUIMsg.error("El dato debe ser un número");
+            limpiar();
+            return;
+        } catch (GestionHuertosException e) {
+            GUIMsg.error(e.getMessage());
             limpiar();
             return;
         }
