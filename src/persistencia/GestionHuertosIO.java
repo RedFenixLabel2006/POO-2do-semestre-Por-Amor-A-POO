@@ -43,7 +43,6 @@ public class GestionHuertosIO {
             throw new GestionHuertosException("Archivo Personas.obj no encontrado");
 
         } catch (IOException e) {
-            System.out.println(Arrays.toString(e.getStackTrace()));
             throw new GestionHuertosException("Error al intentar leer datos del archivo Personas.obj");
 
         } catch (ClassNotFoundException e) {
