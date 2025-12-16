@@ -14,22 +14,14 @@ public class listaCosechadoresGUI extends JDialog {
     private JScrollPane JScrollPane;
     private JTable table1;
 
-    private String[] columnas = {"Rut",
-            "Nombre",
-            "Dirección",
-            "Email",
-            "Fecha Nac",
-            "Nro Cuadrillas",
-            "Monto Impago $",
-            "Monto Pagado $"
-
-    };
+    private String[] columnas = {"Rut", "Nombre", "Dirección", "Email",
+            "Fecha Nac", "Nro Cuadrillas", "Monto Impago $", "Monto Pagado $"};
 
     public listaCosechadoresGUI() {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonOK);
-
+        setLocationRelativeTo(null);
         cargarTablaCosechadores();
 
         buttonOK.addActionListener(new ActionListener() {
@@ -53,7 +45,7 @@ public class listaCosechadoresGUI extends JDialog {
     private void cargarTablaCosechadores() {
         String[] cosechadores = ControladorProduccion.getInstancia().listCosechadores();
         if (cosechadores.length == 0) {
-            JOptionPane.showMessageDialog(this, "No se encontro cosechadores registrados", "Informacio", JOptionPane.INFORMATION_MESSAGE);
+            GUIMsg.info("No se encontro cosechadores registrados");
         } else {
             String[][] datos = Arrays.stream(cosechadores)
                     .map(linea -> linea.split("; "))
