@@ -10,6 +10,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Locale;
 
 public class CreaPersonaGUI extends JDialog {
     private JPanel contentPane;
@@ -29,8 +31,7 @@ public class CreaPersonaGUI extends JDialog {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonAceptar);
-
-
+        setLocationRelativeTo(null);
 
         buttonAceptar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -89,8 +90,8 @@ public class CreaPersonaGUI extends JDialog {
 
 
            if(rutStr.isBlank() ||nombre.isBlank() ||email.isBlank() ||direccion.isBlank()||datoExtra.isBlank()){
-            JOptionPane.showMessageDialog(this,"Uno o mas datos estan ausentes o incorrectos",
-                    "Error", JOptionPane.ERROR_MESSAGE);
+               GUIMsg.error("Existen datos incorrectos o faltantes");
+               return;
            }
 
            Rut rut = Rut.of(rutStr);
@@ -98,38 +99,38 @@ public class CreaPersonaGUI extends JDialog {
            if (!propietarioRadioButton.isSelected() &&
                    !supervisorRadioButton.isSelected() &&
                    !cosechadorRadioButton.isSelected()) {
-               throw new GestionHuertosException("Debe seleccionar un tipo de persona.");
+
+               GUIMsg.error("Debe seleccionar un tipo de persona");
+               return;
            }
 
            if(propietarioRadioButton.isSelected()) {
 
               //direccion comercial
                ControladorProduccion.getInstancia().createPropietario(rut,nombre,email,direccion,datoExtra);
-               JOptionPane.showMessageDialog(this, "Propietario creado exitosamente");
-
-               dispose();
+               GUIMsg.info("Propietario creado exitosamente");
 
            }else if(supervisorRadioButton.isSelected()) {
-
               //profesion
                ControladorProduccion.getInstancia().createSupervisor(rut,nombre,email,direccion,datoExtra);
-               JOptionPane.showMessageDialog(this, "Supervisor creado exitosamente");
-               dispose();
+               GUIMsg.info("Supervisor creado exitosamente");
 
            }else if(cosechadorRadioButton.isSelected()) {
-
-               //fechaStr
-               DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-               LocalDate fechaNacimiento = LocalDate.parse(datoExtra,formatter);
+               //fecha
+               DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy G", Locale.US)
+                       .withResolverStyle(ResolverStyle.STRICT);
+               LocalDate fechaNacimiento = LocalDate.parse(datoExtra + " AD",formatter);
                ControladorProduccion.getInstancia().createCosechador(rut,nombre,email,direccion,fechaNacimiento);
-               JOptionPane.showMessageDialog(this, "Cosechador creado exitosamente");
-               dispose();
+               GUIMsg.info("Cosechador creado exitosamente");
            }
        }catch(GestionHuertosException e){
-           JOptionPane.showMessageDialog(this, e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+           GUIMsg.error(e.getMessage());
+           return;
        }catch (DateTimeParseException e){
-           JOptionPane.showMessageDialog(this,"Fecha nacimiento no valido","Error",JOptionPane.ERROR_MESSAGE);
+           GUIMsg.error("Fecha de nacimiento no valida");
+           return;
        }
+        dispose();
 
     }
 
