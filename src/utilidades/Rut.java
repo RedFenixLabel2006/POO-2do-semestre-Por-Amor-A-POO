@@ -38,7 +38,7 @@ public class Rut implements Serializable {
                     dvCalculado = (char) (resto + '0');
                 }
                 if (!(Character.toUpperCase(guion) == dvCalculado)) {
-                    throw new GestionHuertosException("Guion de rut invalido");
+                    throw new GestionHuertosException("Digito verificador no perteneciente a este rut");
                 } else{
                     rutStr.trim();
                     char dv = rutStr.charAt(rutStr.length()-1);

@@ -19,7 +19,7 @@ public class GestionHuertosUI {
     ControladorProduccion ControlProduccion = ControladorProduccion.getInstancia();
     private static GestionHuertosUI instance = null;
     private GestionHuertosUI() {
-
+        leeDatosSistema();
     }
 
     public static GestionHuertosUI getInstance() {
@@ -51,7 +51,7 @@ public class GestionHuertosUI {
                 case 4: menuListados();break;
                 case 5:
                     System.out.println("Cerrando programa ...");
-                    ControlProduccion.saveSystemData();
+                    guardarDatosSistema();
                     System.exit(0);
                     break;
             }
@@ -779,6 +779,25 @@ public class GestionHuertosUI {
             } catch (DateTimeParseException e) {
                 System.out.print("Fecha inexistente. Intente nuevamente:");
             }
+        }
+    }
+
+
+    private void leeDatosSistema(){
+        try {
+
+            ControlProduccion.readSystemData();
+        } catch (GestionHuertosException e) {
+            System.out.println("Error:" + e.getMessage());
+        }
+    }
+
+    private void guardarDatosSistema(){
+        try{
+            ControlProduccion.saveSystemData();
+
+        } catch (GestionHuertosException e ){
+            System.out.println("Error: "+ e.getMessage());
         }
     }
 

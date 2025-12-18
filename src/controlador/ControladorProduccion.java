@@ -48,11 +48,6 @@ public class ControladorProduccion {
         pesosPago = new ArrayList<>();
 
         try {
-            readSystemData();
-        } catch (GestionHuertosException e) {
-            System.out.println(e.getMessage());
-        }
-        try {
 
             readDataFromTextFile();
         } catch (IOException e ){
