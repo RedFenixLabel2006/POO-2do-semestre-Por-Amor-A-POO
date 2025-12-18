@@ -9,6 +9,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.*;
+import java.util.Arrays;
 
 
 public class PagarPesajesPendientesACosechadorGUI extends JDialog {
@@ -123,7 +124,6 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
 
 
         } catch (GestionHuertosException e) {
-           GUIMsg.error(e.getMessage());
             modeloTabla.setRowCount(0);
             textTotalPagar.setText("0.0");
 
@@ -132,6 +132,7 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
 
 
     private void onOK() {
+        setAlwaysOnTop(false);
         try {
             String idPagoStr = textFieldIDPago.getText().trim();
             String rutStr = textFieldRUTCosechador.getText().trim();
@@ -146,25 +147,40 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
                 return;
             }
 
-            if (calcularMontoTotal() == 0) {
-              GUIMsg.info("No hay pesajes pendientes para registrar el pago");
-                return;
-            }
 
-            int idPago = Integer.parseInt(idPagoStr);
-
-            if (idPago < 0 ){
-                GUIMsg.error("El ID del pago no puede ser negativo");
+            String regex = "\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dkK]";
+            if (!rutStr.matches(regex)) {
+                GUIMsg.error("Formato de RUT inválido");
                 return;
             }
 
             Rut rutCosechador = Rut.of(rutStr);
 
+            String[] cosechadores = ControladorProduccion.getInstancia().listCosechadores();
+            boolean cosechadorExiste = Arrays.stream(cosechadores)
+                    .anyMatch(c -> c.startsWith(rutStr));
+
+            if (!cosechadorExiste) {
+                GUIMsg.error("No existe un cosechador registrado con el RUT ingresado");
+                return;
+            }
+
+            if (modeloTabla.getRowCount() == 0) {
+                GUIMsg.error("No hay pesajes pendientes para este cosechador");
+                return;
+            }
+
+            int idPago = Integer.parseInt(idPagoStr);
+
+            if (idPago < 0) {
+                GUIMsg.error("El ID del pago no puede ser negativo");
+                return;
+            }
+
             double total = calcularMontoTotal();
-            if (total > 0)ControladorProduccion.getInstancia().addPagoPesaje(idPago, rutCosechador);
+            ControladorProduccion.getInstancia().addPagoPesaje(idPago, rutCosechador);
 
             GUIMsg.info("Pago registrado exitosamente.\nTotal pagado: $ " + String.format("%.1f", total));
-
 
         } catch (NumberFormatException e) {
             GUIMsg.error("El ID debe ser un número");
@@ -193,8 +209,10 @@ public class PagarPesajesPendientesACosechadorGUI extends JDialog {
     public static void display() {
         PagarPesajesPendientesACosechadorGUI dialog = new PagarPesajesPendientesACosechadorGUI();
         dialog.pack();
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
     }
+
 
 
 }

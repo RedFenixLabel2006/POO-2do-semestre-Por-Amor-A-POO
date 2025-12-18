@@ -9,8 +9,6 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.InputMismatchException;
 import java.util.Scanner;
-
-import persistencia.GestionHuertosIO;
 import utilidades.*;
 
 //Creado por Edgar Y Felipe
@@ -48,7 +46,6 @@ public class GestionHuertosUI {
             }
             switch (opcion) {
                 case 1: CreaPersonaGUI.display();break;
-
                 case 2: menuHuertos();break;
                 case 3: menuPlanesCosecha();break;
                 case 4: menuListados();break;
@@ -112,9 +109,7 @@ public class GestionHuertosUI {
             }
             switch (opcion) {
                 case 1: creaPlanDeCosecha();break;
-
                 case 2: CambiaEstadoPlanGUI.display();break;
-
                 case 3: agregaCuadrillasAPlan();break;
                 case 4: asignaCosechadoresAPlan();break;
                 case 5: AgregaPesajeACosechadorGUI.display();break;

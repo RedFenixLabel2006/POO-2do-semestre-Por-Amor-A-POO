@@ -542,7 +542,7 @@ public class ControladorProduccion {
         LocalDate hoy = LocalDate.now();
         return Arrays.stream(cos.getAsignaciones()).filter(c ->{return !hoy.isBefore(c.getDesde()) && !hoy.isAfter(c.getHasta());})
                 .filter(c -> c.getCuadrilla().getPlanCosecha().getEstado().equals(EstadoPlan.EJECUTANDO))
-                .map(c -> c.getCuadrilla().getId() + "; " + c.getCuadrilla().getNombre() + "; " + c.getCuadrilla().getPlanCosecha().getNombre()).toArray(String[]::new);
+                .map(c -> c.getCuadrilla().getId() + "; " + c.getCuadrilla().getNombre() + "; " + c.getCuadrilla().getPlanCosecha().getId()).toArray(String[]::new);
 
     }
 

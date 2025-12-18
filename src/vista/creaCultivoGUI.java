@@ -5,7 +5,7 @@ import utilidades.GestionHuertosException;
 
 import javax.swing.*;
 import java.awt.event.*;
-import java.util.InputMismatchException;
+
 
 public class creaCultivoGUI extends JDialog {
     private JPanel contentPane;
@@ -24,8 +24,8 @@ public class creaCultivoGUI extends JDialog {
     public creaCultivoGUI() {
         setContentPane(contentPane);
         setModal(true);
-        getRootPane().setDefaultButton(buttonOK);
         setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(buttonOK);
 
         buttonOK.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -56,6 +56,7 @@ public class creaCultivoGUI extends JDialog {
     }
 
     private void onOK()  {
+        setAlwaysOnTop(false);
         try{
             String numIdStr = IngreID.getText();
             String numRendiStr = IngreRendi.getText();
@@ -103,6 +104,7 @@ public class creaCultivoGUI extends JDialog {
     public static void display() {
         creaCultivoGUI dialog = new creaCultivoGUI();
         dialog.pack();
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
     }
     public void limpiar() {
@@ -110,5 +112,9 @@ public class creaCultivoGUI extends JDialog {
         IngreRendi.setText("");
         IngreVari.setText("");
         IngreEspe.setText("");
+    }
+
+    public static void main(String[] args) {
+        display();
     }
 }
