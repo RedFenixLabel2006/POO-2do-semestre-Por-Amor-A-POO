@@ -4,7 +4,6 @@ import controlador.ControladorProduccion;
 import utilidades.EstadoPlan;
 import utilidades.GestionHuertosException;
 
-import javax.print.DocFlavor;
 import javax.swing.*;
 import java.awt.event.*;
 import java.util.Arrays;
@@ -23,7 +22,6 @@ public class CambiaEstadoPlanGUI extends JDialog {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonAceptar);
-        setLocationRelativeTo(null);
 
         EstadoPlan[] itemsEstadoPlan = EstadoPlan.values();
         comboBox1.setModel(new DefaultComboBoxModel<EstadoPlan>(itemsEstadoPlan));
@@ -40,7 +38,6 @@ public class CambiaEstadoPlanGUI extends JDialog {
             }
         });
 
-        // call onCancel() when cross is clicked
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
@@ -48,12 +45,12 @@ public class CambiaEstadoPlanGUI extends JDialog {
             }
         });
 
-        // call onCancel() on ESCAPE
         contentPane.registerKeyboardAction(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onCancel();
             }
         }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+
         textFieldIDplan.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
@@ -62,42 +59,33 @@ public class CambiaEstadoPlanGUI extends JDialog {
             }
         });
     }
-    private void cargarDatosPlan(){
-        String idPlanStr =textFieldIDplan.getText();
+
+    private void cargarDatosPlan() {
+        String idPlanStr = textFieldIDplan.getText();
         if (idPlanStr.isEmpty()) {
             limpiarCampos();
             return;
         }
-        try{
+        try {
             int idPlan = Integer.parseInt(idPlanStr);
-           String[] planesArr = ControladorProduccion.getInstancia().listPlanesCosecha();
-
-            String planEncontrado = Arrays.stream(planesArr)
-                    .filter(planStr -> {
-                        String[] datos = planStr.split(";");
-                        return Integer.parseInt(datos[0]) == idPlan;
-                    })
-                    .findFirst()
-                    .orElse(null);
+            String planEncontrado = buscarPlanPorId(idPlan);
 
             if (planEncontrado == null) {
                 limpiarCampos();
-               GUIMsg.error("No existe un plan con el ID");
                 return;
             }
+
             String[] datos = planEncontrado.split(";");
             String nombre = datos[1].trim();
             String estadoActual = datos[6].trim();
             String cumplimientoMeta = datos[10].trim();
 
-
             labelNombre.setText(nombre);
             labelCumplimiento.setText(cumplimientoMeta + "%");
             labelEstado.setText(estadoActual);
 
-        }catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             limpiarCampos();
-            JOptionPane.showMessageDialog(this, e.getMessage(),"ERROR",JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -106,8 +94,10 @@ public class CambiaEstadoPlanGUI extends JDialog {
         labelCumplimiento.setText("-");
         labelEstado.setText("-");
     }
+
     private void onOK() {
-        // add your code here
+        setAlwaysOnTop(false);
+
         try {
             String idPlanStr = textFieldIDplan.getText().trim();
             EstadoPlan nuevoEstado = (EstadoPlan) comboBox1.getSelectedItem();
@@ -118,14 +108,21 @@ public class CambiaEstadoPlanGUI extends JDialog {
             }
 
             int idPlan = Integer.parseInt(idPlanStr);
-            if(idPlan <0) {
-                GUIMsg.error("El ID del plan no puede ser negativa");
+
+            if (idPlan < 0) {
+                GUIMsg.error("El ID del plan no puede ser negativo");
+                return;
+            }
+
+            String planEncontrado = buscarPlanPorId(idPlan);
+
+            if (planEncontrado == null) {
+                GUIMsg.error("No existe un plan con el ID ingresado");
                 return;
             }
 
             ControladorProduccion.getInstancia().changeEstadoPlan(idPlan, nuevoEstado);
-           GUIMsg.info("Estado del plan actualizado correctamente");
-
+            GUIMsg.info("Estado del plan actualizado correctamente");
 
         } catch (NumberFormatException e) {
             GUIMsg.error("El dato debe ser un número");
@@ -138,14 +135,28 @@ public class CambiaEstadoPlanGUI extends JDialog {
     }
 
     private void onCancel() {
-        // add your code here if necessary
         dispose();
     }
 
     public static void display() {
         CambiaEstadoPlanGUI dialog = new CambiaEstadoPlanGUI();
         dialog.pack();
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
+    }
 
+    private String buscarPlanPorId(int idPlan) {
+        String[] planesArr = ControladorProduccion.getInstancia().listPlanesCosecha();
+        return Arrays.stream(planesArr)
+                .filter(planStr -> {
+                    String[] datos = planStr.split(";");
+                    return Integer.parseInt(datos[0]) == idPlan;
+                })
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static void main(String[] args) {
+        display();
     }
 }

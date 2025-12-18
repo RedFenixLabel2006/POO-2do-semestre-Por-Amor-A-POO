@@ -30,8 +30,9 @@ public class CreaPersonaGUI extends JDialog {
     public CreaPersonaGUI() {
         setContentPane(contentPane);
         setModal(true);
-        getRootPane().setDefaultButton(buttonAceptar);
+        setAlwaysOnTop(true);
         setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(buttonAceptar);
 
         buttonAceptar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -81,6 +82,7 @@ public class CreaPersonaGUI extends JDialog {
 
     private void onOK() {
         // add your code here
+        setAlwaysOnTop(false);
        try{
            String rutStr = textFieldRUT.getText();
            String nombre = textFieldNombre.getText();
@@ -142,6 +144,8 @@ public class CreaPersonaGUI extends JDialog {
     public static void display() {
         CreaPersonaGUI dialog = new CreaPersonaGUI();
         dialog.pack();
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
+
     }
 }

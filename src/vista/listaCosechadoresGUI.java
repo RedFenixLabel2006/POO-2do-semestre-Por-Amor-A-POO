@@ -39,6 +39,8 @@ public class listaCosechadoresGUI extends JDialog {
     public static void display() {
         listaCosechadoresGUI dialog = new listaCosechadoresGUI();
         dialog.pack();
+        dialog.setSize(1000, 500);
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
     }
 
