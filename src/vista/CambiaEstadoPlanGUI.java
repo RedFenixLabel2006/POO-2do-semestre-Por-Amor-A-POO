@@ -5,6 +5,8 @@ import utilidades.EstadoPlan;
 import utilidades.GestionHuertosException;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.event.*;
 import java.util.Arrays;
 
@@ -58,6 +60,21 @@ public class CambiaEstadoPlanGUI extends JDialog {
                 cargarDatosPlan();
             }
         });
+
+        textFieldIDplan.getDocument().addDocumentListener(new DocumentListener() {
+
+            public void insertUpdate(DocumentEvent e) {
+                cargarDatosPlan();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                cargarDatosPlan();
+            }
+            public void changedUpdate(DocumentEvent e) {}
+
+        });
+
+
+
     }
 
     private void cargarDatosPlan() {

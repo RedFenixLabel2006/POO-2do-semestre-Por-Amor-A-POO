@@ -136,6 +136,9 @@ public class ControladorProduccion {
     public void changeEstadoPlan(int idplan, EstadoPlan estado) throws GestionHuertosException{
         //sin documentacion, me guiare solo por excepciones
         PlanCosecha p  = findPlanCosechaById(idplan).orElseThrow(() -> new GestionHuertosException("No existe plan con este id"));
+        if (p.getEstado() == estado) {
+            throw new GestionHuertosException("Este plan ya se encuentra en este estado");
+        }
         if (!p.setEstado(estado)){
             throw new GestionHuertosException("No se puede pasar el estado actual al nuevo");
         }
